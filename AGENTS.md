@@ -174,16 +174,16 @@ Encaminhar para `coder` com âmbito, contexto e critérios de validação claros
 
 O agente principal produz o plano e orquestra a tarefa. Pode recorrer a `planner` separadamente quando essa análise acrescentar valor. Encaminhar a implementação para `coder`, a exploração sem edição para `scout` quando faltar contexto, os testes adequados para `tester` e a revisão independente para `reviewer` em alterações de comportamento ou de risco. Selecionar os papéis adicionais conforme necessário:
 
-| Agente                 | Fornecedor principal                    | Responsabilidade                                                                |
-| ---------------------- | --------------------------------------- | ------------------------------------------------------------------------------- |
-| `planner`              | Claude (`claude-opus-5-5`)              | Definir abordagem, dependências, riscos e critérios de aceitação.               |
-| `scout`                | ChatGPT (`gpt-6-luna`)                  | Mapear código e recolher evidência sem editar ficheiros.                        |
-| `coder`                | ChatGPT (`gpt-6-luna`)                  | Implementar alterações delimitadas pelo plano.                                  |
-| `tester`               | Claude (`claude-sonnet-5-5`)            | Preparar ou executar validações e reportar falhas.                              |
-| `reviewer`             | Claude (`claude-opus-5-5`)              | Rever correção, segurança, manutenção e regressões sem editar.                  |
-| `regression_reviewer`  | ChatGPT (`gpt-6.1-sol`)                 | Rever impacto em cálculos existentes, CSV, gráficos e PDF.                      |
-| `integration_guardian` | Oposto ao do autor (por omissão Claude) | Rever contratos entre UI, lógica, adaptador Yahoo, persistência e dependências. |
-| `test_auditor`         | Oposto ao do autor (por omissão Claude) | Avaliar cobertura e qualidade das verificações, sobretudo dos cálculos.         |
+| Agente                 | Modelo principal             | Responsabilidade                                                                |
+| ---------------------- | ---------------------------- | ------------------------------------------------------------------------------- |
+| `planner`              | Claude (`claude-opus-5-5`)   | Definir abordagem, dependências, riscos e critérios de aceitação.               |
+| `scout`                | Claude (`claude-sonnet-5-5`) | Mapear código e recolher evidência sem editar ficheiros.                        |
+| `coder`                | Claude (`claude-sonnet-5-5`) | Implementar alterações delimitadas pelo plano.                                  |
+| `tester`               | Claude (`claude-sonnet-5-5`) | Preparar ou executar validações e reportar falhas.                              |
+| `reviewer`             | Claude (`claude-opus-5-5`)   | Rever correção, segurança, manutenção e regressões sem editar.                  |
+| `regression_reviewer`  | Claude (`claude-opus-5-5`)   | Rever impacto em cálculos existentes, CSV, gráficos e PDF.                      |
+| `integration_guardian` | Claude (`claude-opus-5-5`)   | Rever contratos entre UI, lógica, adaptador Yahoo, persistência e dependências. |
+| `test_auditor`         | Claude (`claude-opus-5-5`)   | Avaliar cobertura e qualidade das verificações, sobretudo dos cálculos.         |
 
 `regression_reviewer`, `integration_guardian` e `test_auditor` são opcionais, conforme o risco. Não é obrigatório usar agentes de implementação em análises ou reviews, nem agentes de testes ou revisão quando não acrescentarem valor, exceto a revisão independente prevista para alterações de comportamento ou de risco.
 
@@ -191,20 +191,18 @@ Alterações às fórmulas de ROI, contabilização de compras e vendas, custo m
 
 ### Disponibilidade dos agentes
 
-O projeto usa duas subscrições, ChatGPT e Claude, e o routing reparte os papéis entre os dois fornecedores. Os oito papéis acima têm definições standalone em `.codex/agents/*.toml` (ChatGPT). Os cinco papéis que o Claude pode assumir (`planner`, `reviewer`, `tester`, `integration_guardian` e `test_auditor`) têm também definições em `.claude/agents/*.md`, todas com esforço `medium`. O modelo principal do `tester` é `claude-sonnet-5-5`; `.codex/agents/tester.toml`, com `gpt-6-luna`, serve de fallback quando o routing usar ChatGPT. Para os restantes papéis, cada ficheiro é a fonte de verdade do respetivo fornecedor; ao alterar instruções equivalentes nos dois formatos, atualizar ambos. Os nomes identificam papéis de routing, não o modelo nem provam que um agente foi executado: `planner`, `reviewer` e `tester` correm por omissão no Claude. Usar a seleção de agente personalizado quando a ferramenta a suportar; caso contrário, ler o ficheiro do fornecedor escolhido e transmitir explicitamente as instruções, o modelo e o esforço definidos, através dos parâmetros suportados. `task_name` não carrega a configuração. Confirmar a disponibilidade no runtime e comunicar modelo solicitado/executado apenas quando forem expostos; não presumir carregamento automático das definições, em particular no T3.
+O routing usa exclusivamente modelos Claude: os papéis de exploração, implementação e testes (`scout`, `coder` e `tester`) usam `claude-sonnet-5-5`; os papéis de planeamento e revisão (`planner`, `reviewer`, `regression_reviewer`, `integration_guardian` e `test_auditor`) usam `claude-opus-5-5`. Os oito papéis têm definições em `.claude/agents/*.md`, todas com esforço `medium`, que são a fonte de verdade. Os nomes identificam papéis de routing, não o modelo nem provam que um agente foi executado. Usar a seleção de agente personalizado quando a ferramenta a suportar; caso contrário, ler o ficheiro do papel e transmitir explicitamente as instruções, o modelo e o esforço definidos, através dos parâmetros suportados. `task_name` não carrega a configuração. Confirmar a disponibilidade no runtime e comunicar modelo solicitado/executado apenas quando forem expostos; não presumir carregamento automático das definições, em particular no T3.
 
-#### Fornecedores e revisão cruzada
+#### Revisão independente e indisponibilidade
 
-- O fornecedor principal de cada papel consta da tabela acima. O Claude trata do planeamento, dos testes e da revisão principal; o ChatGPT trata da exploração e da implementação.
-- Quem escreve não revê: o revisor pertence sempre ao fornecedor oposto ao do implementador. Com `coder` como autor, a revisão independente é do Claude. Se o Claude implementar (exceção documentada), a revisão passa para um papel ChatGPT, como `regression_reviewer`.
-- `integration_guardian` e `test_auditor` não têm fornecedor fixo: usar o oposto ao do autor da alteração, por omissão o Claude.
-- Alterações às fórmulas de ROI, FIFO, custo médio, séries temporais ou tratamento de dados financeiros exigem plano de `planner` e revisão dos dois fornecedores: `reviewer` (Claude) e `regression_reviewer` (ChatGPT). Nas restantes alterações de comportamento ou de risco, basta a revisão cruzada de um fornecedor.
-- Se a quota de uma subscrição se esgotar, o papel passa para o outro fornecedor, usando a definição correspondente e registando a evidência do limite atingido. Nesse caso, manter a regra de autor diferente do revisor sempre que possível e indicar quando não for.
-- Para lançar um papel noutro fornecedor, usar `delegate_task` com o fornecedor e o modelo indicados na tabela, depois de consultar `orchestrator_capabilities`.
+- O modelo de cada papel consta da tabela acima. Não usar modelos de outros fornecedores.
+- Quem escreve não revê: a revisão independente é sempre feita por um agente diferente do autor, num papel de revisão com `claude-opus-5-5`, enquanto a implementação usa `claude-sonnet-5-5`. Se o agente principal implementar (exceção documentada), a revisão continua a ser delegada num agente de revisão separado.
+- Alterações às fórmulas de ROI, FIFO, custo médio, séries temporais ou tratamento de dados financeiros exigem plano de `planner` e duas revisões independentes: `reviewer` e `regression_reviewer`. Nas restantes alterações de comportamento ou de risco, basta a revisão de `reviewer`.
+- Se a quota do Claude se esgotar ou um modelo não estiver disponível, registar a evidência, indicar a limitação e pedir autorização ao utilizador antes de usar outro modelo Claude; não recorrer a outros fornecedores.
 
-- Respeitar as ferramentas, os modelos e as regras de delegação do ambiente em execução. Não presumir que `.codex/agents` ou `.claude/agents` foi carregado nem inventar opções ou flags.
-- Quando o runtime disponibilizar `spawn_agent` nativo para o mesmo fornecedor, com um modelo suportado pela ferramenta nativa e sem settings adicionais, usá-lo. Selecionar explicitamente o modelo do papel; para um modelo diferente do principal, usar `fork_turns: "none"`. O `task_name` identifica o papel/tarefa, não seleciona o agente ou modelo.
-- No fluxo T3, usar `delegate_task` quando o utilizador pedir explicitamente essa ferramenta pelo nome, outro fornecedor, settings adicionais, worktree ou background. Antes da primeira utilização, consultar `orchestrator_capabilities` e escolher modelos e opções suportados; usar a pesquisa do catálogo se o modelo não constar da lista abreviada. Nunca usar um lançamento top-level para criar subagentes.
+- Respeitar as ferramentas, os modelos e as regras de delegação do ambiente em execução. Não presumir que `.claude/agents` foi carregado nem inventar opções ou flags.
+- Quando o runtime disponibilizar a ferramenta nativa `Agent` do Claude Code, usá-la com o `subagent_type` do papel, que carrega a definição de `.claude/agents/`. Se o tipo personalizado não estiver disponível, transmitir explicitamente as instruções e o modelo do papel.
+- No fluxo T3, usar `delegate_task` quando o utilizador pedir explicitamente essa ferramenta pelo nome, settings adicionais, worktree ou background. Antes da primeira utilização, consultar `orchestrator_capabilities` e escolher modelos e opções suportados; usar a pesquisa do catálogo se o modelo não constar da lista abreviada. Nunca usar um lançamento top-level para criar subagentes.
 - Confirmar o início e a conclusão reais da delegação. Registar identificador e resultado; registar modelo solicitado/executado apenas se forem expostos. O nome do papel, a intenção de delegar ou a presença num catálogo não provam execução.
 - Se um agente ou modelo necessário não estiver disponível, indicar a limitação e não afirmar que foi utilizado. Não substituir um modelo ou fornecedor expressamente pedido pelo utilizador sem autorização.
 - Se `coder` devolver uma implementação com falhas, devolver-lhe a correção. Distinguir essa falha de implementação de indisponibilidade técnica comprovada: ferramenta ausente após descoberta ou recusada, modelo ausente, limite atingido ou erro real. Registar a evidência da indisponibilidade. Nesse caso, o agente principal prossegue com investigação, plano e revisão e pede autorização explícita para implementar ou escolher outro modelo, salvo autorização prévia aplicável. Respeitar instruções superiores do ambiente que exijam pequenas correções pelo agente principal; documentar essa exceção sem a ocultar.
@@ -220,7 +218,7 @@ O projeto usa duas subscrições, ChatGPT e Claude, e o routing reparte os papé
 - Delegados não iniciam novas delegações, salvo se o brief do agente principal o permitir explicitamente.
 - Não incluir nem expor segredos, credenciais, dados pessoais ou carteiras reais nos briefs, logs ou resultados.
 - Esperar pelos resultados necessários antes de concluir e resolver os problemas relevantes encontrados.
-- Aguardar resultados conforme o mecanismo do runtime: no fluxo nativo, usar `wait_agent`; no T3, obedecer às instruções de `delegate_task`/espera, incluindo terminar a resposta quando `next` anunciar que o runtime retomará o trabalho, sem polling adicional.
+- Aguardar resultados conforme o mecanismo do runtime: no fluxo nativo, aguardar o resultado da ferramenta `Agent`; no T3, obedecer às instruções de `delegate_task`/espera, incluindo terminar a resposta quando `next` anunciar que o runtime retomará o trabalho, sem polling adicional.
 - Manter a delegação visível quando a interface o permitir e comunicar apenas agentes efetivamente iniciados, com o identificador e o resultado confirmados.
 
 ## Qualidade e validação
@@ -242,7 +240,7 @@ Executar `npm ci` e `npm run dev` para desenvolvimento. Antes de concluir altera
 
 ## Git e segurança
 
-- Nunca usar o prefixo `codex/` nos nomes de branches. Usar nomes descritivos diretamente, como `fix/csv-validation` ou `refactor/portfolio-logic`.
+- Usar nomes de branches descritivos, sem prefixos de ferramentas, como `fix/csv-validation` ou `refactor/portfolio-logic`.
 - Não criar commits diretamente na `main`.
 - Não fazer push, merge, deploy ou operações destrutivas sem autorização do utilizador; respeitar autorizações já dadas na sessão.
 - Nunca expor credenciais, tokens, sessões ou dados pessoais de carteiras reais em código, logs ou exemplos.
