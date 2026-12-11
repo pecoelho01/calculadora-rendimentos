@@ -382,7 +382,13 @@ test("explorar fatias dos ETFs e continentes por rato, toque e teclado", async (
   await expect(other).toHaveAttribute("aria-pressed", "true");
   await other.press("Escape");
   await expect(selectedLabel).toHaveCount(0);
-  await expect(assetsChart.locator(".donut")).toContainText("Ativos3");
+  // O centro mostra o valor total da carteira e o número de ativos abertos.
+  await expect(assetsChart.locator(".donut-default").first()).toHaveText(
+    "3 ativos",
+  );
+  await expect(assetsChart.locator(".donut-default").last()).toHaveText(
+    /^2800,00\s€$/,
+  );
   const zero = assetsChart.getByRole("button", {
     name: "ZERO: 0%",
     exact: true,

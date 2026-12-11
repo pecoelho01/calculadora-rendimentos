@@ -7,7 +7,6 @@ import {
   navigateTo,
   openLocal,
 } from "../../../helpers/dashboard/dashboard-helpers";
-import { openListFilters } from "../../../helpers/dashboard/list-filters";
 
 test.beforeEach(async ({ page }) => {
   await mockMarketAndGeography(page);
@@ -130,7 +129,6 @@ test("distinguir carteira vazia de posições fechadas", async ({ page }) => {
     page.getByText("Não tens posições abertas.", { exact: false }),
   ).toBeVisible();
   await expect(page.locator("tbody tr")).toHaveCount(0);
-  await openListFilters(page, "posições");
   await page.getByRole("button", { name: "Fechadas 1", exact: true }).click();
   await expect(page.locator("tbody tr")).toHaveCount(1);
   await expect(page.locator("tbody")).toContainText("Fechada");

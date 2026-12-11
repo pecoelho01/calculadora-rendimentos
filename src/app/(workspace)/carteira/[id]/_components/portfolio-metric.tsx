@@ -1,30 +1,52 @@
-import { Icon } from "@/components/icon";
+type MetricHighlight = {
+  text: string;
+  trend: number | null;
+};
+
+type PortfolioMetricProps = {
+  label: string;
+  value: string;
+  detail?: string;
+  /** Coloured variation shown before the detail, such as "+550,00 €". */
+  highlight?: MetricHighlight;
+  featured?: boolean;
+  trend?: number | null;
+};
+
+/** Gains and losses are plain green or red text; unknown values stay neutral. */
+function trendClassName(trend: number | null | undefined) {
+  if (trend === null || trend === undefined || trend === 0) return undefined;
+
+  return trend > 0 ? "positive" : "negative";
+}
 
 export function PortfolioMetric({
   label,
   value,
   detail,
+  highlight,
   featured = false,
   trend,
-}: {
-  label: string;
-  value: string;
-  detail?: string;
-  featured?: boolean;
-  trend?: number | null;
-}) {
+}: PortfolioMetricProps) {
+  const hasDetail = detail !== undefined || highlight !== undefined;
+
   return (
-    <section className={`metric ${featured ? "featured" : ""}`}>
-      <div className="metric-label">
-        {label}
-        <Icon name={featured ? "wallet" : "trend"} />
-      </div>
-      <strong
-        className={trend == null ? "" : trend >= 0 ? "positive" : "negative"}
-      >
-        {value}
-      </strong>
-      {detail ? <small>{detail}</small> : null}
+    <section className={featured ? "metric featured" : "metric"}>
+      <div className="metric-label">{label}</div>
+      <strong className={trendClassName(trend)}>{value}</strong>
+      {hasDetail ? (
+        <small>
+          {highlight ? (
+            <span
+              className={`metric-highlight ${trendClassName(highlight.trend) ?? ""}`}
+            >
+              {highlight.text}
+            </span>
+          ) : null}
+          {highlight && detail ? " " : null}
+          {detail}
+        </small>
+      ) : null}
     </section>
   );
 }

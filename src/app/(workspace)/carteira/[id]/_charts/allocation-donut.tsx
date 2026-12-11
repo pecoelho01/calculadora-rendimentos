@@ -5,6 +5,8 @@ import { useRef, useState } from "react";
 export type AllocationSlice = {
   id: string;
   label: string;
+  /** Optional secondary text in the legend, such as the asset name. */
+  description?: string;
   percent: number;
   color: string;
 };
@@ -23,16 +25,68 @@ function ringSegment(start: number, percent: number) {
   return `M ${point(80, start)} A 80 80 0 0 1 ${point(80, middle)} A 80 80 0 0 1 ${point(80, end)} L ${point(62, end)} A 62 62 0 0 0 ${point(62, middle)} A 62 62 0 0 0 ${point(62, start)} Z`;
 }
 
+type AllocationLegendItemProps = {
+  slice: AllocationSlice;
+  isActive: boolean;
+  isSelected: boolean;
+  onHover: (sliceId: string | null) => void;
+  onFocusChange: (sliceId: string | null) => void;
+  onToggle: () => void;
+};
+
+function AllocationLegendItem({
+  slice,
+  isActive,
+  isSelected,
+  onHover,
+  onFocusChange,
+  onToggle,
+}: AllocationLegendItemProps) {
+  return (
+    <div>
+      <button
+        className={isActive ? "allocation-slice active" : "allocation-slice"}
+        aria-label={`${slice.label}: ${percentLabel(slice.percent)}`}
+        aria-pressed={isSelected}
+        onPointerEnter={(event) => {
+          if (event.pointerType !== "touch") onHover(slice.id);
+        }}
+        onPointerLeave={() => onHover(null)}
+        onFocus={() => onFocusChange(slice.id)}
+        onBlur={() => onFocusChange(null)}
+        onClick={onToggle}
+      >
+        <span className="allocation-slice-label">
+          <i
+            className="dot"
+            style={{ background: slice.color }}
+          />
+          <span className="allocation-slice-name">{slice.label}</span>
+          {slice.description ? (
+            <small className="allocation-slice-description">
+              {slice.description}
+            </small>
+          ) : null}
+        </span>
+        <strong>{percentLabel(slice.percent)}</strong>
+      </button>
+    </div>
+  );
+}
+
 export function AllocationDonut({
   slices,
   label,
   centerLabel,
   centerValue,
+  valueFirst = false,
 }: {
   slices: AllocationSlice[];
   label: string;
   centerLabel: string;
   centerValue: string;
+  /** Shows the centre value above its label (the DOM keeps label first). */
+  valueFirst?: boolean;
 }) {
   const chartRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -96,7 +150,9 @@ export function AllocationDonut({
             ) : null;
           })}
         </svg>
-        <div>
+        <div
+          className={valueFirst ? "donut-center value-first" : "donut-center"}
+        >
           <small className="donut-default">{centerLabel}</small>
           <strong className="donut-default">{centerValue}</strong>
           {active ? (
@@ -111,35 +167,17 @@ export function AllocationDonut({
       </div>
       <div className="allocation-list">
         {slices.map((slice) => (
-          <div key={slice.id}>
-            <button
-              className={
-                active?.id === slice.id
-                  ? "allocation-slice active"
-                  : "allocation-slice"
-              }
-              aria-label={`${slice.label}: ${percentLabel(slice.percent)}`}
-              aria-pressed={selected === slice.id}
-              onPointerEnter={(event) => {
-                if (event.pointerType !== "touch") setHovered(slice.id);
-              }}
-              onPointerLeave={() => setHovered(null)}
-              onFocus={() => setFocused(slice.id)}
-              onBlur={() => setFocused(null)}
-              onClick={() =>
-                setSelected(selected === slice.id ? null : slice.id)
-              }
-            >
-              <span>
-                <i
-                  className="dot"
-                  style={{ background: slice.color }}
-                />
-                {slice.label}
-              </span>
-              <strong>{percentLabel(slice.percent)}</strong>
-            </button>
-          </div>
+          <AllocationLegendItem
+            key={slice.id}
+            slice={slice}
+            isActive={active?.id === slice.id}
+            isSelected={selected === slice.id}
+            onHover={setHovered}
+            onFocusChange={setFocused}
+            onToggle={() =>
+              setSelected(selected === slice.id ? null : slice.id)
+            }
+          />
         ))}
       </div>
     </div>

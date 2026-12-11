@@ -2,17 +2,20 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Icon } from "@/components/icon";
 import { EmptyPortfolioState } from "@/app/(workspace)/_components/empty-portfolio-state";
 import { scrollToTop } from "@/app/(workspace)/_components/workspace-routes";
+import { ListSearch } from "./list-toolbar";
 import { usePortfolioView } from "./portfolio-view-context";
 
 type HoldingsPanelProps = {
   title: string;
-  count: number;
+  /** Short count next to the title, such as "12" or "3 abertas". */
+  countLabel: string;
   /** Compact panel shown in the overview, with a link to the full list. */
   showAllHref?: string;
   emptyItems: "positions" | "transactions";
+  /** Counts shown at the start of the footer, such as "5 posições abertas". */
+  footerSummary?: string;
   footerNote?: ReactNode;
   children: ReactNode;
 };
@@ -20,9 +23,10 @@ type HoldingsPanelProps = {
 /** Searchable list panel shared by the positions and transactions tables. */
 export function HoldingsPanel({
   title,
-  count,
+  countLabel,
   showAllHref,
   emptyItems,
+  footerSummary,
   footerNote,
   children,
 }: HoldingsPanelProps) {
@@ -35,20 +39,17 @@ export function HoldingsPanel({
       <div className="panel-heading">
         <div>
           <h2>
-            {title} <span className="count">{count}</span>
+            {title} <span className="count">{countLabel}</span>
           </h2>
         </div>
-        <div className="table-actions no-print">
-          <label className="search">
-            <Icon name="search" />
-            <input
-              aria-label="Pesquisar ativo"
-              placeholder="Pesquisar ativo…"
+        {/* The full lists carry the search in their own toolbar, next to
+            the filters and the sort. */}
+        {isCompact ? (
+          <div className="table-actions no-print">
+            <ListSearch
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={setSearch}
             />
-          </label>
-          {showAllHref ? (
             <Link
               className="text-button overview-all"
               href={showAllHref}
@@ -56,8 +57,8 @@ export function HoldingsPanel({
             >
               Ver todas <span aria-hidden="true">→</span>
             </Link>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
       {hasOrders ? (
         <div className="table-scroll">{children}</div>
@@ -68,6 +69,9 @@ export function HoldingsPanel({
         />
       )}
       <div className="table-footer">
+        {footerSummary ? (
+          <span className="table-footer-summary">{footerSummary}</span>
+        ) : null}
         <span>
           Valores em {portfolio.currency} · Cotações sujeitas a atraso
           {footerNote}

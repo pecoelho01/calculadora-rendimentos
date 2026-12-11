@@ -1,4 +1,9 @@
 import type { calculatePortfolio } from "@/lib/portfolio/portfolio";
+import {
+  countOpenPositions,
+  formatAssetCount,
+  formatMoney,
+} from "../_components/format-values";
 import { AllocationDonut } from "./allocation-donut";
 
 type PortfolioSummary = ReturnType<typeof calculatePortfolio>;
@@ -15,12 +20,15 @@ const sliceColors = [
 /** Share of each open position in the portfolio market value. */
 export function AllocationByAssetChart({
   summary,
+  currency,
 }: {
   summary: PortfolioSummary;
+  currency: string;
 }) {
   const openPositions = summary.positions.filter(
     (position) => position.shares > 0,
   );
+  const openPositionCount = countOpenPositions(summary.positions);
   const hasMarketValue = summary.value !== null && summary.value > 0;
 
   if (!hasMarketValue) {
@@ -39,6 +47,7 @@ export function AllocationByAssetChart({
   const slices = openPositions.map((position, index) => ({
     id: position.ticker,
     label: position.ticker,
+    description: position.name,
     percent: ((position.value ?? 0) / (summary.value ?? 1)) * 100,
     color: sliceColors[index % sliceColors.length],
   }));
@@ -47,8 +56,9 @@ export function AllocationByAssetChart({
     <AllocationDonut
       slices={slices}
       label="Alocação da carteira por valor de mercado"
-      centerLabel="Ativos"
-      centerValue={String(openPositions.length)}
+      centerLabel={formatAssetCount(openPositionCount)}
+      centerValue={formatMoney(summary.value, currency)}
+      valueFirst
     />
   );
 }

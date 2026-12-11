@@ -15,10 +15,6 @@ export function PortfolioAllocationCard() {
   const { allocationView, setAllocationView } = usePortfoliosContext();
   const { portfolio, summary, loading, geography, geographicMarket, search } =
     usePortfolioView();
-  const openPositionsCount = summary.positions.filter(
-    (position) => position.shares > 0,
-  ).length;
-
   return (
     <section
       className="panel allocation-card"
@@ -53,7 +49,10 @@ export function PortfolioAllocationCard() {
           className="allocation asset-allocation"
           hidden={allocationView !== "assets"}
         >
-          <AllocationByAssetChart summary={summary} />
+          <AllocationByAssetChart
+            summary={summary}
+            currency={portfolio.currency}
+          />
         </div>
         <div
           className="geographic-view"
@@ -67,7 +66,6 @@ export function PortfolioAllocationCard() {
         </div>
       </div>
       <div className="allocation-footer">
-        <span>{openPositionsCount} ativos na carteira</span>
         <Link
           className="text-button"
           href={portfolioPath(portfolio.id, "positions", search)}
