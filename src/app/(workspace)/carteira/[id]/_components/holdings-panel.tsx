@@ -2,28 +2,30 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Icon } from "@/components/icon";
 import { EmptyPortfolioState } from "@/app/(workspace)/_components/empty-portfolio-state";
 import { scrollToTop } from "@/app/(workspace)/_components/workspace-routes";
+import { ListSearch } from "./list-toolbar";
 import { usePortfolioView } from "./portfolio-view-context";
 
 type HoldingsPanelProps = {
   title: string;
-  count: number;
+  /** Short badge next to the title in the overview, such as "3 abertas". */
+  countLabel?: string;
   /** Compact panel shown in the overview, with a link to the full list. */
   showAllHref?: string;
   emptyItems: "positions" | "transactions";
-  footerNote?: ReactNode;
+  /** Collapsed explanation shown under the table, such as how to read gains. */
+  note?: ReactNode;
   children: ReactNode;
 };
 
 /** Searchable list panel shared by the positions and transactions tables. */
 export function HoldingsPanel({
   title,
-  count,
+  countLabel,
   showAllHref,
   emptyItems,
-  footerNote,
+  note,
   children,
 }: HoldingsPanelProps) {
   const { portfolio, search, setSearch } = usePortfolioView();
@@ -35,20 +37,23 @@ export function HoldingsPanel({
       <div className="panel-heading">
         <div>
           <h2>
-            {title} <span className="count">{count}</span>
+            {title}
+            {countLabel ? (
+              <>
+                {" "}
+                <span className="count">{countLabel}</span>
+              </>
+            ) : null}
           </h2>
         </div>
-        <div className="table-actions no-print">
-          <label className="search">
-            <Icon name="search" />
-            <input
-              aria-label="Pesquisar ativo"
-              placeholder="Pesquisar ativo…"
+        {/* The full lists carry the search in their own toolbar, next to
+            the filters and the sort. */}
+        {isCompact ? (
+          <div className="table-actions no-print">
+            <ListSearch
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={setSearch}
             />
-          </label>
-          {showAllHref ? (
             <Link
               className="text-button overview-all"
               href={showAllHref}
@@ -56,8 +61,8 @@ export function HoldingsPanel({
             >
               Ver todas <span aria-hidden="true">→</span>
             </Link>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
       {hasOrders ? (
         <div className="table-scroll">{children}</div>
@@ -67,10 +72,12 @@ export function HoldingsPanel({
           emptyItems={emptyItems}
         />
       )}
-      <div className="table-footer">
+      {note}
+      {/* On screen the currency is in the portfolio selector and the source
+          in the toolbar; the report has neither, so it keeps this line. */}
+      <div className="table-footer print-only">
         <span>
           Valores em {portfolio.currency} · Cotações sujeitas a atraso
-          {footerNote}
         </span>
       </div>
     </section>

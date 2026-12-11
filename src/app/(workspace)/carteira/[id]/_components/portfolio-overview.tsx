@@ -2,7 +2,7 @@
 
 import { PortfolioAllocationCard } from "../_charts/portfolio-allocation-card";
 import { PortfolioValueChart } from "../_charts/portfolio-value-chart";
-import { formatMoney, formatPercent } from "./format-values";
+import { formatMoney, formatPercent, formatSignedMoney } from "./format-values";
 import { PortfolioMetric } from "./portfolio-metric";
 import { usePortfolioView } from "./portfolio-view-context";
 import { PositionsHoldings } from "./positions-holdings";
@@ -31,30 +31,38 @@ function OverviewMetrics() {
   const { portfolio, summary } = usePortfolioView();
   const { currency } = portfolio;
 
+  // The portfolio value carries no percentage: next to the total it would
+  // read as the total return, which is the next card (ROI on all purchases).
   return (
     <div className="metrics">
       <PortfolioMetric
         label="Valor da carteira"
+        icon="wallet"
         value={formatMoney(summary.value, currency)}
         featured
-        detail="Posições abertas · valor de mercado"
+        detail="Posições abertas, a preços de mercado"
       />
       <PortfolioMetric
         label="Rentabilidade total"
+        icon="trend"
         value={formatPercent(summary.roi)}
-        detail={`${formatMoney(summary.gain, currency)} de ganho total`}
         trend={summary.gain}
+        highlight={{
+          text: formatSignedMoney(summary.gain, currency),
+          trend: summary.gain,
+        }}
+        detail="Ganho e ROI total"
       />
       <PortfolioMetric
         label="Ganho realizado"
-        value={formatMoney(summary.realized, currency)}
-        detail="Em unidades vendidas"
+        icon="check"
+        value={formatSignedMoney(summary.realized, currency)}
         trend={summary.realized}
       />
       <PortfolioMetric
         label="Compras acumuladas"
+        icon="cart"
         value={formatMoney(summary.invested, currency)}
-        detail="Valor de todas as compras"
       />
     </div>
   );

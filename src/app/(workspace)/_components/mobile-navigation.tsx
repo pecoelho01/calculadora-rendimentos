@@ -39,7 +39,7 @@ export function MobileNavigation() {
         href="/definicoes"
         aria-current={isAccountView ? "page" : undefined}
       >
-        <Icon name="shield" />
+        <Icon name="user" />
         <span>Conta</span>
       </Link>
     </nav>

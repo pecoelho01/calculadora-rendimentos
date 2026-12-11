@@ -14,7 +14,6 @@ export function CreatePortfolioDialog() {
   return (
     <Dialog
       title="Criar carteira"
-      eyebrow="ORGANIZAÇÃO"
       onClose={closeModal}
     >
       <form onSubmit={addPortfolio}>

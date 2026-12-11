@@ -12,7 +12,10 @@ import {
   navigateTo,
   openLocal,
 } from "../../../helpers/dashboard/dashboard-helpers";
-import { openListFilters } from "../../../helpers/dashboard/list-filters";
+import {
+  reverseListSort,
+  selectListSort,
+} from "../../../helpers/dashboard/list-filters";
 
 test.beforeEach(async ({ page }) => {
   await mockMarketAndGeography(page);
@@ -202,7 +205,7 @@ test("filtrar e ordenar transações, consultar detalhes e preservar a validaç�
   await page.getByRole("button", { name: "Compras 3", exact: true }).click();
   await expect(rows).toHaveCount(3);
   await expect(rows.first().locator(".transaction-gain")).toContainText(
-    "Total da compra",
+    "Lote · total",
   );
   const search = page.getByRole("textbox", { name: "Pesquisar ativo" });
   await search.fill("Alpha");
@@ -218,16 +221,13 @@ test("filtrar e ordenar transações, consultar detalhes e preservar a validaç�
     page.getByRole("button", { name: "Vendas 2", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Todas 5", exact: true }).click();
-  await openListFilters(page, "transações");
-  await page.getByLabel("Ordenar transações por").selectOption("total");
+  await selectListSort(page, "transações", "total", 5);
   await expect(rows.first().locator(".transaction-total")).toContainText(
-    "1200,00",
+    "1 200,00",
   );
-  await page
-    .getByRole("button", { name: "Ordenação descendente. Inverter ordem" })
-    .click();
+  await reverseListSort(page, "transações");
   await expect(rows.first()).toContainText("AAA");
-  await page.getByLabel("Ordenar transações por").selectOption("asset");
+  await selectListSort(page, "transações", "asset", 1);
   await expect(rows.first()).toContainText("AAA");
   if (testInfo.project.name === "desktop") {
     await page.locator("th").nth(1).getByRole("button").click();
@@ -296,8 +296,16 @@ test("filtrar e ordenar transações, consultar detalhes e preservar a validaç�
   await alphaDetails.press("Enter");
   await page.getByRole("button", { name: "Compras 3", exact: true }).click();
   await search.fill("Alpha");
+  // On screen the currency note and the gain explanation stay out of the way.
+  await expect(page.locator(".table-footer")).toBeHidden();
+  await expect(page.locator(".gain-note .fine-print")).toBeHidden();
   await page.setViewportSize({ width: 1016, height: 794 });
   await page.emulateMedia({ media: "print" });
+  // The report has no selector or toolbar, so it spells both out.
+  await expect(page.locator(".table-footer")).toHaveText(
+    /Valores em [A-Z]{3} · Cotações sujeitas a atraso/,
+  );
+  await expect(page.locator(".gain-note .fine-print")).toBeVisible();
   await expect(page.locator(".transaction-explanation")).toBeVisible();
   expect(
     (await page.locator(".transaction-actions").boundingBox())!.width,

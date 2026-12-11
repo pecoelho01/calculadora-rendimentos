@@ -7,7 +7,6 @@ import { Icon } from "@/components/icon";
 import { AccountStorageBar } from "@/app/(workspace)/_components/account-storage-bar";
 import { MessageNotice } from "@/app/(workspace)/_components/message-notice";
 import { usePortfoliosContext } from "@/app/(workspace)/_components/portfolios-provider";
-import { WorkspaceTopbar } from "@/app/(workspace)/_components/workspace-topbar";
 import {
   portfolioSectionFromSegment,
   useRoutePortfolioId,
@@ -18,7 +17,7 @@ import { CsvImportPreview } from "./csv-import-preview";
 import { MarketNotices } from "./market-notices";
 import { NewOrderDialog } from "./new-order-dialog";
 import { PortfolioDataMenu } from "./portfolio-data-menu";
-import { PortfolioHeader, portfolioSectionDetails } from "./portfolio-header";
+import { PortfolioHeader } from "./portfolio-header";
 import { PortfolioToolbar } from "./portfolio-toolbar";
 import { PortfolioViewProvider } from "./portfolio-view-context";
 import { usePortfolioRouteSelection } from "./use-portfolio-route-selection";
@@ -99,15 +98,19 @@ function OpenPortfolio({
 
   return (
     <>
-      <WorkspaceTopbar label={portfolioSectionDetails[section].label}>
-        <PortfolioDataMenu
-          portfolio={portfolio}
-          loadingPrices={valuation.loading}
-          onRemovePortfolio={onRemovePortfolio}
-          onRestoreBackup={files.chooseBackupFile}
-        />
-      </WorkspaceTopbar>
       <main className="content">
+        <PortfolioToolbar
+          portfolio={portfolio}
+          section={section}
+          loadingPrices={valuation.loading}
+          dataMenu={
+            <PortfolioDataMenu
+              portfolio={portfolio}
+              onRemovePortfolio={onRemovePortfolio}
+              onRestoreBackup={files.chooseBackupFile}
+            />
+          }
+        />
         {accountFeedback}
         <AccountStorageBar />
         <PortfolioHeader section={section} />
@@ -121,25 +124,9 @@ function OpenPortfolio({
           portfolioValue={valuation.summary.value}
           currency={portfolio.currency}
         />
-        <PortfolioToolbar
-          portfolio={portfolio}
-          section={section}
-          loadingPrices={valuation.loading}
-        />
         <PortfolioViewProvider value={viewValue}>
           {children}
         </PortfolioViewProvider>
-        <div className="bottom-actions no-print">
-          <span>
-            <Icon name="download" /> Exporta uma cópia regularmente.
-          </span>
-          <button
-            className="bottom-delete"
-            onClick={onRemovePortfolio}
-          >
-            Eliminar carteira
-          </button>
-        </div>
       </main>
       <button
         className="mobile-trade-action no-print"

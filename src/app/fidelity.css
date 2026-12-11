@@ -22,37 +22,12 @@
   .heading-actions .button {
     min-height: 42px;
   }
-  .topbar .data-actions > summary {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border-color: transparent;
-    background: transparent;
-    font-size: 16px;
-  }
-  .topbar .data-actions-panel {
+  .portfolio-toolbar .data-actions-panel {
     text-align: left;
     font-size: 12px;
   }
-  .topbar .market-source::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    background: #40c99f;
-    border-radius: 50%;
-  }
-  .topbar .market-source > .icon {
-    display: none;
-  }
-  .topbar-right {
-    gap: 12px;
-  }
   .portfolio-toolbar {
     margin-bottom: 18px;
-  }
-  .portfolio-toolbar .refresh-prices {
-    min-height: 36px;
-    font-size: 11px;
   }
   .portfolio-selector select {
     min-height: 36px;
@@ -98,16 +73,12 @@
   .portfolio-row .portfolio-rename {
     position: absolute;
     right: 0;
-    top: 8px;
+    top: 50%;
+    translate: 0 -50%;
     background: var(--surface);
   }
   .portfolio-row .portfolio-link {
     padding-right: 12px;
-  }
-
-  .portfolio-toolbar-list {
-    margin-top: -8px;
-    margin-bottom: 16px;
   }
   .metrics {
     gap: 14px;
@@ -117,29 +88,11 @@
     min-height: 124px;
     padding: 19px;
   }
-  .metric > strong {
-    font-size: clamp(23px, 1.95vw, 29px);
-    margin-top: 15px;
-  }
-  .metric-label {
-    font-size: 10px;
-  }
   .summary-strip {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
     margin-bottom: 18px;
-  }
-  .summary-strip .metric {
-    min-height: 94px;
-    padding: 18px 20px;
-  }
-  .summary-strip .metric > strong {
-    font-size: 22px;
-    margin: 10px 0 0;
-  }
-  .summary-strip .metric-label .icon {
-    display: none;
   }
   .charts-grid {
     grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr);
@@ -153,24 +106,21 @@
     flex-direction: column;
     min-height: 322px;
   }
+  /* The metric switch drops under the title when the card is narrow. */
   .performance .panel-heading {
     padding: 21px 22px 14px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
   .performance .panel-heading h2 {
     font-size: 15px;
   }
   .performance-current {
     display: block;
-    padding: 0 22px;
+    padding: 0 22px 14px;
     margin-bottom: 0;
   }
-  .performance-current strong {
-    font-size: 27px;
-    font-weight: 800;
-    color: var(--ink);
-  }
-  .performance-current > span,
+  /* The explanation is read by screen readers and printed; on screen the
+     subtitle next to the value already names the measure. */
   .performance-explanation {
     position: absolute;
     width: 1px;
@@ -199,20 +149,18 @@
   .performance .chart-date {
     font-size: 10px;
   }
+  /* The periods sit between the headline value and the chart. The space
+     above them is the headline value's padding-bottom, at every width. */
   .performance-controls {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     gap: 8px;
-    margin: auto 22px 0;
+    margin: 0 22px 4px;
   }
+  /* Capsule, borders and the active state of the segmented controls come
+     from liquid-glass.css. */
   .performance-controls .segments {
-    order: 2;
-    padding: 0;
-    border: 0;
-    background: transparent;
     width: auto;
-    gap: 1px;
     flex-wrap: nowrap;
   }
   .performance-controls .segments button {
@@ -221,39 +169,21 @@
     padding: 6px;
     font-size: 10px;
     flex: none;
-    border-radius: 7px;
-  }
-  .performance-controls .segments button[aria-pressed="true"] {
-    background: var(--accent-soft);
-    box-shadow: none;
-  }
-  .performance-controls .performance-modes {
-    order: 1;
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 0;
-    margin: 0;
-    padding: 3px;
-    background: var(--subtle-surface);
-    border-radius: 9px;
   }
   .performance-modes button {
     min-height: 32px;
-    padding: 6px 8px;
-    font-size: 9px;
-    border: 0;
-    border-radius: 7px;
+    padding: 6px 12px;
+    font-size: 12px;
     white-space: nowrap;
   }
-  .performance-modes button[aria-pressed="true"] {
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: 0 1px 4px #101f3010;
+  /* The readout is the chart tooltip, anchored to the top of the plot. */
+  .chart-area {
+    position: relative;
   }
   .chart-readout {
     position: absolute;
     z-index: 2;
-    top: 76px;
+    top: 0;
     right: 22px;
     min-height: 0;
     max-width: calc(100% - 44px);
@@ -276,32 +206,18 @@
   .chart-limitations {
     display: none;
   }
+  /* Footnote under the chart; opening it expands the card downwards. */
   .chart-methodology {
-    position: absolute;
-    top: 12px;
-    right: 16px;
-    margin: 0;
+    margin: 4px 22px 0;
     padding: 0;
     border: 0;
-    z-index: 3;
   }
   .chart-methodology summary {
-    width: 44px;
-    height: 44px;
-    justify-content: center;
+    width: fit-content;
+    min-height: 32px;
     font-size: 12px;
-    color: var(--ink);
-  }
-  .chart-methodology[open] {
-    width: min(390px, calc(100% - 32px));
-    padding: 0 14px 14px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    box-shadow: 0 8px 32px #101f3020;
-  }
-  .chart-methodology[open] summary {
-    margin-left: auto;
+    font-weight: 500;
+    color: var(--text-secondary);
   }
   .chart-methodology .fine-print {
     margin: 0;
@@ -329,14 +245,11 @@
   .allocation-card .allocation-toggle {
     margin: 0;
     width: auto;
-    padding: 3px;
-    border: 0;
-    gap: 1px;
   }
   .allocation-toggle button {
     min-height: 32px;
-    padding: 6px 8px;
-    font-size: 9px;
+    padding: 6px 12px;
+    font-size: 12px;
     flex: none;
   }
   .allocation-content {
@@ -418,15 +331,7 @@
   .holdings-list {
     min-height: 550px;
   }
-  .bottom-actions {
-    margin: 12px 2px;
-    font-size: 10px;
-  }
-  .bottom-actions button {
-    font-size: 10px;
-  }
-  .mobile-trade-action,
-  .data-actions-panel .mobile-menu-action {
+  .mobile-trade-action {
     display: none;
   }
   .account-storage {
@@ -543,9 +448,6 @@
   .trade-dialog .dialog-heading {
     margin-bottom: 22px;
   }
-  .dialog-heading .eyebrow {
-    margin-bottom: 6px;
-  }
 }
 @media screen {
   .import-upload {
@@ -588,41 +490,65 @@
     margin-top: 12px;
   }
   .formula {
-    padding: 15px 19px;
-    border: 1px solid var(--accent-border);
-    background: var(--accent-soft);
+    display: block;
+    padding: 12px 16px;
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    background: var(--subtle-surface);
     color: var(--link);
-    border-radius: 10px;
-    margin-block: 17px 22px;
+    margin-top: 14px;
     font-size: 13px;
-    font-weight: 700;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
   }
+  /* Each methodology section is a numbered card that opens in place. */
   .notes-disclosure {
-    border-top: 1px solid var(--line);
+    padding: 0 22px;
+    scroll-margin-top: 24px;
   }
   .notes-disclosure > summary {
     list-style: none;
     display: flex;
-    justify-content: space-between;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
-    font-size: 13px;
-    font-weight: 700;
+    min-height: 60px;
+    font-size: 16px;
+    font-weight: 600;
     cursor: pointer;
-    scroll-margin-top: 24px;
   }
   .notes-disclosure > summary::-webkit-details-marker {
     display: none;
   }
+  .note-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+  }
   .notes-disclosure > summary .icon {
-    width: 16px;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--muted);
   }
   .notes-disclosure[open] > summary .icon {
     transform: rotate(180deg);
   }
-  .notes-disclosure p {
-    padding-bottom: 20px;
+  .note-body {
+    padding-bottom: 22px;
+  }
+  .note-body p {
+    max-width: 680px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .note-body p + p {
+    margin-top: 12px;
+  }
+  .note-body .formula + p {
+    margin-top: 14px;
   }
 }
 @media print {
@@ -639,28 +565,12 @@
   }
 }
 
-@media screen and (min-width: 801px) {
-  .portfolio-toolbar-list {
-    display: none;
-  }
-  .sidebar-closed .portfolio-toolbar-list {
-    display: flex;
-  }
-  :is(.view-positions, .view-transactions)
-    .data-actions-panel
-    .mobile-menu-action {
-    display: flex;
-  }
-}
 @media screen and (min-width: 801px) and (max-width: 1180px) {
   .content {
     padding-inline: 24px;
   }
   .performance-controls {
     flex-wrap: wrap;
-  }
-  .performance-controls .segments {
-    margin-left: auto;
   }
   .charts-grid {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -674,46 +584,10 @@
   }
 }
 @media screen and (max-width: 800px) {
-  .mobile-workspace-bar {
-    position: absolute;
-    top: 18px;
-    right: 16px;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    z-index: 5;
-  }
-  .mobile-workspace-title {
-    display: none;
-  }
-  .mobile-workspace-bar > .icon-button {
-    background: transparent;
-    color: var(--ink);
-    border: 0;
-  }
-  .topbar {
-    top: 18px;
-    right: 66px;
-    min-height: 44px;
-    padding: 0;
-    z-index: 5;
-    background: transparent;
-  }
-  .topbar-right {
-    gap: 0;
-  }
-  .data-actions-panel .mobile-menu-action {
-    display: flex;
-  }
-  .topbar .data-actions > summary {
-    color: var(--ink);
-    background: transparent;
-  }
-  .topbar .data-actions-panel {
+  .portfolio-toolbar .data-actions-panel {
     left: auto;
-    right: -50px;
-    top: 50px;
+    right: 0;
+    top: calc(100% + 8px);
   }
   .content {
     padding: 22px 16px 20px;
@@ -727,7 +601,6 @@
   }
   .page-heading h1 {
     font-size: 26px;
-    max-width: calc(100% - 132px);
     margin: 0 0 5px;
     line-height: 1.25;
   }
@@ -740,9 +613,6 @@
   }
   .portfolio-toolbar {
     margin-bottom: 20px;
-  }
-  .portfolio-toolbar .refresh-prices {
-    display: none;
   }
   .portfolio-selector {
     width: 100%;
@@ -765,66 +635,9 @@
   .portfolio-toolbar > .portfolio-context {
     width: 100%;
   }
-  .portfolio-toolbar-list {
-    margin-top: 0;
-  }
-  .summary-strip {
-    display: none;
-  }
   .metrics {
     margin-bottom: 12px;
     gap: 10px;
-  }
-  .metric.featured {
-    min-height: 124px;
-    padding: 18px;
-  }
-  .metric.featured > strong {
-    font-size: 31px;
-    margin: 12px 0 5px;
-  }
-  .metric.featured small {
-    font-size: 10px;
-  }
-  .metric {
-    min-height: 108px;
-    padding: 16px 14px;
-  }
-  .metric > strong {
-    font-size: 24px;
-  }
-  .metric-label {
-    font-size: 10px;
-  }
-  .metric-label .icon {
-    display: none;
-  }
-  .metrics > .metric:last-child {
-    display: none;
-  }
-  .view-overview {
-    position: relative;
-  }
-  .view-overview::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 200px;
-    background: linear-gradient(120deg, #143b3b, #0e3034);
-    pointer-events: none;
-  }
-  .view-overview .content {
-    position: relative;
-  }
-  .view-overview .page-heading {
-    color: #ffffff;
-  }
-  .view-overview .page-heading p {
-    color: #bcdfd3;
-  }
-  .app-shell:has(.view-overview) .mobile-workspace-bar > .icon-button,
-  .view-overview .topbar .data-actions > summary {
-    color: #ffffff;
   }
   .charts-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -836,19 +649,13 @@
     padding-bottom: 12px;
   }
   .performance .panel-heading {
-    padding: 16px 16px 12px;
+    padding: 16px 16px 16px;
   }
   .performance .panel-heading h2 {
     font-size: 14px;
   }
-  .performance .panel-subtitle {
-    display: none;
-  }
   .performance-current {
     padding-inline: 16px;
-  }
-  .performance-current strong {
-    font-size: 25px;
   }
   .performance svg:not(.icon) {
     height: auto;
@@ -868,23 +675,10 @@
     font-size: 10px;
     flex: 1;
   }
-  .performance-controls .performance-modes {
-    display: none;
-  }
-  .performance:has(.chart-methodology[open]) .performance-modes,
-  .performance:has(.chart-empty) .performance-controls .performance-modes {
-    display: flex;
-    margin-top: 6px;
-  }
   .chart-methodology {
-    top: 5px;
-    right: 7px;
-  }
-  .chart-methodology[open] {
-    width: calc(100% - 16px);
+    margin-inline: 16px;
   }
   .chart-readout {
-    top: 68px;
     right: 16px;
   }
   .allocation-card {
@@ -901,13 +695,9 @@
   .allocation-card .panel-subtitle {
     display: none;
   }
-  .allocation-card .allocation-toggle {
-    max-width: 150px;
-  }
   .allocation-toggle button {
     min-height: 40px;
-    padding-inline: 6px;
-    font-size: 9px;
+    padding-inline: 10px;
   }
   .allocation-visual {
     padding: 0 18px 16px;
@@ -931,15 +721,19 @@
   .holdings-list {
     min-height: 0;
   }
+  /* The full lists start with their filters; the title stays available to
+     screen readers as the section's name. */
   .holdings-list > .panel-heading > div:first-child {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .holdings > .panel-heading {
     padding: 0 0 16px;
     gap: 10px;
-  }
-  .holdings-list .table-actions {
-    padding-right: 52px;
   }
   .holdings .search {
     width: 100%;
@@ -952,21 +746,9 @@
   .holdings .table-actions {
     width: 100%;
   }
-  .holdings:not(.holdings-list) {
-    display: none;
-  }
-  .view-overview:has(.empty-state) .holdings {
-    display: block;
-  }
-  .view-overview:has(.empty-state) .holdings > .panel-heading {
-    display: none;
-  }
   .holdings .table-footer {
     font-size: 10px;
     padding-top: 10px;
-  }
-  .bottom-actions {
-    display: none;
   }
   .mobile-trade-action {
     position: fixed;
@@ -1008,9 +790,6 @@
   .account-storage .button {
     display: none;
   }
-  .view-notes .page-heading h1 {
-    font-size: 24px;
-  }
   .choice-segments label > span {
     min-height: 44px;
   }
@@ -1031,7 +810,6 @@
   .summary-strip .metric {
     padding: 10px;
   }
-  .performance-current > span,
   .performance-explanation,
   .chart-limitations {
     display: block;

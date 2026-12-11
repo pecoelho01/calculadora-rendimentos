@@ -233,6 +233,7 @@ O routing usa exclusivamente modelos Claude: os papéis de exploração, impleme
 - Em alterações de UI, CSV ou PDF, verificar o fluxo afetado e a coerência dos valores apresentados.
 - Ao implementar ou alterar a interface, considerar a responsividade desde o início: o telemóvel é um dispositivo de utilização frequente, tal como o computador. Adaptar layouts, navegação, tabelas, gráficos e diálogos a ecrãs pequenos, garantindo texto legível e controlos fáceis de usar por toque.
 - Em alterações de UI, verificar os fluxos afetados em larguras de telemóvel e de computador, incluindo ausência de sobreposições, conteúdo cortado ou deslocamento horizontal inesperado.
+- Seguir os princípios visuais de [docs/DESIGN.md](docs/DESIGN.md) (camadas CSS, cores, tipografia, espaçamento, ícones, toque e impressão) e atualizá-lo quando uma decisão de design mudar.
 - Executar as verificações adequadas à alteração; não criar testes que apenas reproduzam a implementação.
 - Não afirmar que testes passaram ou que a aplicação foi verificada sem executar essas verificações. Identificar limitações de rede, dependências ou ambiente.
 

@@ -57,6 +57,18 @@ test("barra inferior permite navegar e mantém o conteúdo acessível no telemó
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await navigateTo(page, "Notas explicativas");
   await expect(navigation.locator('[aria-current="page"]')).toHaveCount(0);
+  // Each collapsible methodology section stays a navigable heading.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(
+    page.getByRole("main").getByRole("heading", { level: 2 }),
+  ).toHaveCount(8);
+  await expect(
+    page.getByRole("heading", {
+      name: "Custo de aquisição FIFO",
+      level: 2,
+      exact: true,
+    }),
+  ).toBeVisible();
   await navigation
     .getByRole("link", { name: "Transações", exact: true })
     .click();
@@ -142,7 +154,11 @@ test("gaveta móvel contém o foco, fecha pelo fundo e adapta-se ao desktop", as
   await expect(
     page.getByRole("button", { name: "Abrir menu", exact: true }),
   ).toBeFocused();
-  await expect(page.locator(".mobile-workspace-title")).toContainText(
+  // The selector is the only place with the name; the top bar has the brand.
+  await expect(page.locator(".portfolio-selection-label")).toContainText(
+    "Carteira renomeada",
+  );
+  await expect(page.locator(".mobile-workspace-title")).not.toContainText(
     "Carteira renomeada",
   );
   await openSidebar(page);

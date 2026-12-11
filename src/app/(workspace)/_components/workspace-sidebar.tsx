@@ -47,7 +47,6 @@ export function WorkspaceSidebar() {
 
   return (
     <>
-      <span className="workspace-label">ESPAÇO PESSOAL</span>
       <nav aria-label="Navegação principal">
         {sidebarNavigation.map((item) => {
           const isActive = view === item.view;
@@ -97,12 +96,7 @@ export function WorkspaceSidebar() {
         ))}
       </div>
       <div className="sidebar-bottom">
-        <div className="local-badge">
-          <Icon name="shield" />
-          <div>
-            <strong>{identity ? "Modo conta" : "Modo local"}</strong>
-          </div>
-        </div>
+        <StorageModeBadge isAccountMode={identity !== null} />
         <Link
           className={`nav-item ${view === "account" ? "active" : ""}`}
           href="/definicoes"
@@ -121,6 +115,24 @@ export function WorkspaceSidebar() {
         </a>
       </div>
     </>
+  );
+}
+
+/** Where the portfolios are kept; the local and account modes never sync. */
+function StorageModeBadge({ isAccountMode }: { isAccountMode: boolean }) {
+  const label = isAccountMode ? "Modo conta" : "Modo local";
+  const detail = isAccountMode
+    ? "Guardado na tua conta."
+    : "Guardado neste navegador.";
+
+  return (
+    <div className="local-badge">
+      <Icon name="shield" />
+      <div>
+        <strong>{label}</strong>
+        <small>{detail}</small>
+      </div>
+    </div>
   );
 }
 

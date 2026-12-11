@@ -30,14 +30,13 @@ const getMobile = () => window.matchMedia(mobileQuery).matches;
 export function AppSidebar({
   sidebar,
   mobileNavigation,
-  portfolioName,
-  currency,
+  mobileTitle,
   children,
 }: {
   sidebar: ReactNode;
   mobileNavigation?: ReactNode;
-  portfolioName: string;
-  currency?: string;
+  /** Section name for pages without a portfolio selector; none shows only the brand. */
+  mobileTitle?: string;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(true);
@@ -49,18 +48,24 @@ export function AppSidebar({
   useEffect(
     function synchronizeDrawerDisplay() {
       const drawer = drawerRef.current!;
-      // Opening the desktop navigation during a resize must not steal focus from a form.
+      // On desktop the drawer is the always-visible sidebar, not a popup.
+      // Setting `open` shows it without show()'s focusing steps, which would
+      // move focus (and a visible focus ring) to the brand link on load.
+      function showDesktopSidebar() {
+        drawer.open = true;
+      }
+      // Closing the modal drawer during a resize must not steal focus from a form.
       const focused = document.activeElement;
       const restoreModalFocus =
         focused instanceof HTMLElement &&
         Boolean(focused.closest("dialog:modal"));
       drawer.close();
-      if (!mobile) drawer.show();
+      if (!mobile) showDesktopSidebar();
       if (restoreModalFocus && focused.isConnected)
         focused.focus({ preventScroll: true });
       const beforePrint = () => drawer.close();
       const afterPrint = () => {
-        if (!mobile) drawer.show();
+        if (!mobile) showDesktopSidebar();
       };
       window.addEventListener("beforeprint", beforePrint);
       window.addEventListener("afterprint", afterPrint);
@@ -158,14 +163,21 @@ export function AppSidebar({
         >
           <Icon name="panel" />
         </button>
-        <div className="mobile-workspace-title">
-          <span>
+        <div
+          className={`mobile-workspace-title ${mobileTitle ? "" : "brand-only"}`}
+        >
+          {mobileTitle ? null : (
+            <span
+              className="brand-mark"
+              aria-hidden="true"
+            >
+              <Icon name="trend" />
+            </span>
+          )}
+          <span className="mobile-brand-name">
             rendimentos<span className="brand-dot">.</span>
           </span>
-          <strong>
-            <span>{portfolioName}</span>{" "}
-            {currency ? <small>{currency}</small> : null}
-          </strong>
+          {mobileTitle ? <strong>{mobileTitle}</strong> : null}
         </div>
       </header>
       <dialog

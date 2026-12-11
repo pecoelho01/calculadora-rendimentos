@@ -109,8 +109,6 @@ test("exposição sem composição permanece sem classificação e moeda incompa
       },
     }),
   );
-  if ((page.viewportSize()?.width ?? 1440) <= 800)
-    await page.locator(".data-actions summary").click();
   await page
     .getByRole("button", { name: "Atualizar preços", exact: true })
     .click();
@@ -229,7 +227,10 @@ test("alternar distribuição no mesmo card e alinhar altura com a rentabilidade
     name: "Distribuição da carteira",
     exact: true,
   });
-  const assetsButton = card.getByRole("button", { name: "ETFs", exact: true });
+  const assetsButton = card.getByRole("button", {
+    name: "Ativos",
+    exact: true,
+  });
   const geographyButton = card.getByRole("button", {
     name: "Geografia",
     exact: true,
@@ -382,7 +383,13 @@ test("explorar fatias dos ETFs e continentes por rato, toque e teclado", async (
   await expect(other).toHaveAttribute("aria-pressed", "true");
   await other.press("Escape");
   await expect(selectedLabel).toHaveCount(0);
-  await expect(assetsChart.locator(".donut")).toContainText("Ativos3");
+  // O centro mostra o valor total da carteira e o número de ativos abertos.
+  await expect(assetsChart.locator(".donut-default").first()).toHaveText(
+    "3 ativos",
+  );
+  await expect(assetsChart.locator(".donut-default").last()).toHaveText(
+    /^2\s800,00\s€$/,
+  );
   const zero = assetsChart.getByRole("button", {
     name: "ZERO: 0%",
     exact: true,

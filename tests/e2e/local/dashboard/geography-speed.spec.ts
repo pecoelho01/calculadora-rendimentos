@@ -68,25 +68,19 @@ test.beforeEach(async ({ page }) => {
 /**
  * Refreshes prices and waits until the refresh has finished, so that
  * assertions about geography requests made afterwards are not read too early.
- * On mobile the data menu closes after the action, so it is reopened to read
- * the button state.
+ * The refresh icon button is visible on desktop and on phones.
  */
 async function refreshPricesAndWait(page: Page) {
-  const isMobile = (page.viewportSize()?.width ?? 1440) <= 800;
-  const dataMenu = page.locator(".data-actions summary");
   const refreshButton = page.getByRole("button", {
     name: "Atualizar preços",
     exact: true,
   });
-  if (isMobile) await dataMenu.click();
   const marketResponse = page.waitForResponse((response) =>
     response.url().includes("/api/market?"),
   );
   await refreshButton.click();
   await marketResponse;
-  if (isMobile) await dataMenu.click();
   await expect(refreshButton).toBeEnabled();
-  if (isMobile) await dataMenu.click();
 }
 
 test("mostrar preços antes da geografia e reutilizar pedidos pendentes e resultados", async ({
@@ -106,7 +100,7 @@ test("mostrar preços antes da geografia e reutilizar pedidos pendentes e result
   await page
     .getByRole("button", { name: "Continuar sem sessão", exact: true })
     .click();
-  await expect(page.locator(".metric").first()).toContainText("1400,00");
+  await expect(page.locator(".metric").first()).toContainText("1 400,00");
   await page.getByRole("button", { name: "Geografia", exact: true }).click();
   const chart = page.getByRole("region", {
     name: "Distribuição por continente",
@@ -131,7 +125,7 @@ test("mostrar preços antes da geografia e reutilizar pedidos pendentes e result
   await expect(selectedPortfolio(page)).toContainText("Segunda");
   await expect(chart.locator(".donut")).toContainText("100%");
   await refreshPricesAndWait(page);
-  await expect(page.locator(".metric").first()).toContainText("1400,00");
+  await expect(page.locator(".metric").first()).toContainText("1 400,00");
   expect(requests).toHaveLength(1);
 });
 test("resposta antiga não altera a geografia da carteira selecionada", async ({
@@ -195,7 +189,7 @@ test("falha geográfica não bloqueia preços nem é repetida ao atualizar", asy
   await page
     .getByRole("button", { name: "Continuar sem sessão", exact: true })
     .click();
-  await expect(page.locator(".metric").first()).toContainText("1400,00");
+  await expect(page.locator(".metric").first()).toContainText("1 400,00");
   await page.getByRole("button", { name: "Geografia", exact: true }).click();
   const chart = page.getByRole("region", {
     name: "Distribuição por continente",
@@ -205,7 +199,7 @@ test("falha geográfica não bloqueia preços nem é repetida ao atualizar", asy
     "Sem classificação",
   );
   await refreshPricesAndWait(page);
-  await expect(page.locator(".metric").first()).toContainText("1400,00");
+  await expect(page.locator(".metric").first()).toContainText("1 400,00");
   expect(requests).toBe(1);
 });
 test(

@@ -7,7 +7,6 @@ import { usePortfoliosContext } from "@/app/(workspace)/_components/portfolios-p
 
 type PortfolioDataMenuProps = {
   portfolio: Portfolio;
-  loadingPrices: boolean;
   onRemovePortfolio: () => void;
   onRestoreBackup: () => void;
 };
@@ -27,23 +26,20 @@ function closeMenuAfterAction(event: MouseEvent<HTMLDivElement>) {
 /** The "•••" menu with data, export and report actions. */
 export function PortfolioDataMenu({
   portfolio,
-  loadingPrices,
   onRemovePortfolio,
   onRestoreBackup,
 }: PortfolioDataMenuProps) {
   const {
     portfolios,
     saveState,
-    requestRefresh,
     openModal,
     exportTransactionsCsv,
     exportBackup,
   } = usePortfoliosContext();
-  const hasOrders = portfolio.orders.length > 0;
 
   return (
     <details
-      className="data-actions"
+      className="data-actions no-print"
       onKeyDown={closeMenuOnEscape}
     >
       <summary className="button secondary">
@@ -55,13 +51,6 @@ export function PortfolioDataMenu({
         onClick={closeMenuAfterAction}
       >
         <span className="action-group-label">Carteira atual</span>
-        <button
-          className="mobile-menu-action"
-          disabled={loadingPrices || !hasOrders}
-          onClick={requestRefresh}
-        >
-          <Icon name="refresh" /> Atualizar preços
-        </button>
         <button
           disabled={saveState === "saving"}
           onClick={() => openModal("import")}

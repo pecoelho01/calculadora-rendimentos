@@ -5,7 +5,6 @@ import { AccountStorageBar } from "./account-storage-bar";
 import { EmptyPortfolioState } from "./empty-portfolio-state";
 import { MessageNotice } from "./message-notice";
 import { usePortfoliosContext } from "./portfolios-provider";
-import { WorkspaceTopbar } from "./workspace-topbar";
 
 /** Shown at `/` when the current storage has no portfolio to open. */
 export function NoPortfoliosView() {
@@ -15,15 +14,12 @@ export function NoPortfoliosView() {
 
   return (
     <>
-      <WorkspaceTopbar label="Visão geral" />
       <main className="content">
         {accountFeedback}
         <AccountStorageBar />
         <div className="page-heading">
           <div>
-            <span className="eyebrow">OS TEUS INVESTIMENTOS</span>
             <h1 aria-label="Visão Geral">Visão geral</h1>
-            <p>O essencial da tua carteira, apresentado com clareza.</p>
           </div>
           {/* Same actions as a portfolio page, unavailable until one exists. */}
           <div className="heading-actions no-print">
@@ -43,7 +39,9 @@ export function NoPortfoliosView() {
         </div>
         {showsEmptyAccountNotice ? (
           <div className="notice account-empty-notice">
-            <span>A tua conta ainda não tem carteiras.</span>
+            <span>
+              <Icon name="info" /> A tua conta ainda não tem carteiras.
+            </span>
             <button
               className="button secondary"
               onClick={() => openModal("portfolio")}
@@ -53,7 +51,7 @@ export function NoPortfoliosView() {
           </div>
         ) : null}
         <MessageNotice />
-        <section className="panel holdings">
+        <section className="panel no-portfolios-panel">
           <EmptyPortfolioState
             hasPortfolio={false}
             emptyItems="transactions"

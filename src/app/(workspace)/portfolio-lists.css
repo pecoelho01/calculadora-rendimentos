@@ -1,58 +1,45 @@
-/* Tables and compact cards mirror the supplied desktop/mobile screens. */
+/* "· Compra" after the date only exists in the phone list. */
+.fidelity-transactions .transaction-mobile-operation {
+  display: none;
+}
+
+/* Positions and transactions: one semantic table each, shown as a table on
+   desktop, as a list on phones and as a table again in the printed report. */
 @media screen {
   :is(.fidelity-positions, .fidelity-transactions) {
     position: relative;
-    container-type: normal;
   }
+
+  /* Toolbar: filters, (periods), search and export in reading order. On
+     desktop the sortable column headings replace the sort menu, which is
+     only used on phones, where the headings are hidden. */
   :is(.fidelity-positions, .fidelity-transactions) .list-filter-menu {
-    display: contents;
-  }
-  :is(.fidelity-positions, .fidelity-transactions) .list-filter-menu > summary {
     display: none;
-  }
-  :is(.fidelity-positions, .fidelity-transactions)
-    .list-filter-menu::details-content {
-    display: contents;
-    content-visibility: visible;
-  }
-  :is(.fidelity-positions, .fidelity-transactions) .list-filter-content {
-    display: contents;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.positions-toolbar, .transactions-toolbar) {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 0 24px 16px;
+    gap: 10px;
+    padding: 0 0 14px;
   }
+  /* Capsule, borders and the active state come from the shared segmented
+     control rules in liquid-glass.css. */
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-filters, .transaction-filters) {
     display: flex;
     width: auto;
-    border: 0;
-    background: none;
-    padding: 0;
-    gap: 6px;
   }
   :is(.fidelity-positions, .fidelity-transactions)
-    :is(.position-filters, .transaction-filters)
+    :is(.position-filters, .transaction-filters, .position-period)
     button {
-    min-height: 36px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 7px 12px;
+    min-height: 34px;
+    padding: 6px 12px;
     gap: 4px;
     flex: none;
-  }
-  :is(.fidelity-positions, .fidelity-transactions)
-    :is(.position-filters, .transaction-filters)
-    button[aria-pressed="true"] {
-    border-color: var(--accent-border);
-    background: var(--accent-soft);
-    color: var(--link);
+    font-size: 12px;
+    font-weight: 500;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-filters, .transaction-filters)
@@ -61,47 +48,89 @@
     color: inherit;
     font-size: inherit;
   }
+  :is(.positions-toolbar, .transactions-toolbar) .search {
+    margin-left: auto;
+    border-radius: 999px;
+  }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-order, .transaction-order) {
     display: flex;
     width: auto;
     gap: 6px;
   }
+  /* "Ordenar por <field>" reads as one capsule, as in the reference. */
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-order, .transaction-order)
-    label
-    > span {
-    display: none;
+    label {
+    gap: 4px;
+    min-height: 36px;
+    padding: 0 6px 0 14px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-order, .transaction-order)
     select {
-    font-size: 11px;
-    min-height: 36px;
+    min-height: 34px;
     max-width: 150px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-direction, .transaction-direction) {
-    min-height: 36px;
     min-width: 36px;
-    font-size: 16px;
+    min-height: 36px;
+    padding: 0;
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+    font-size: 15px;
+  }
+  .transactions-export {
+    min-height: 44px;
+    gap: 6px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .transactions-export .icon {
+    width: 16px;
+    height: 16px;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-context, .transaction-context) {
     margin: 0;
-    padding: 0 24px 8px;
-    font-size: 10px;
+    padding: 10px 0 0;
     color: var(--muted);
+    font-size: 11px;
+  }
+  /* The filter chips already show the counts, so the live status line
+     ("4 de 4 transações · Todas") is kept for screen readers and the report
+     only, at every width. */
+  :is(.fidelity-positions, .fidelity-transactions)
+    :is(.position-context, .transaction-context) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
   }
   :is(.fidelity-positions, .fidelity-transactions).list-compact
-    :is(
-      .positions-toolbar,
-      .transactions-toolbar,
-      .position-context,
-      .transaction-context
-    ) {
+    :is(.position-context, .transaction-context) {
     display: none;
   }
+
+  /* Desktop table. */
   :is(.fidelity-positions, .fidelity-transactions) table {
     display: table;
     table-layout: fixed;
@@ -125,26 +154,43 @@
     box-shadow: none;
   }
   :is(.fidelity-positions, .fidelity-transactions) table th {
-    padding: 9px 10px;
+    padding: 10px;
+    border-bottom: 1px solid var(--row-line);
     background: none;
     color: var(--muted);
     font-size: 10px;
     font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  /* Sort buttons read like the other column headings. */
+  :is(.position-sort, .transaction-sort) {
+    min-height: 28px;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
   }
   :is(.fidelity-positions, .fidelity-transactions) table td {
     display: table-cell;
-    padding: 12px 10px;
-    border-bottom: 1px solid var(--line);
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--row-line);
     vertical-align: middle;
     text-align: right;
   }
+  :is(.fidelity-positions, .fidelity-transactions) table tr:last-child td {
+    border-bottom: 0;
+  }
   :is(.fidelity-positions, .fidelity-transactions) table th:first-child,
   :is(.fidelity-positions, .fidelity-transactions) table td:first-child {
-    padding-left: 24px;
+    padding-left: 14px;
   }
   :is(.fidelity-positions, .fidelity-transactions) table th:last-child,
   :is(.fidelity-positions, .fidelity-transactions) table td:last-child {
-    padding-right: 16px;
+    padding-right: 8px;
+  }
+  :is(.fidelity-positions, .fidelity-transactions) .asset-monogram {
+    font-size: 11px;
+    letter-spacing: 0.02em;
   }
   .fidelity-positions .positions-table th {
     width: 14%;
@@ -169,42 +215,42 @@
     font-weight: 500;
   }
   .fidelity-positions .position-identity a {
-    font-size: 12px;
-    font-weight: 750;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .fidelity-positions .position-identity a:hover {
+    text-decoration: underline;
   }
   .fidelity-positions .position-identity a .icon {
     display: none;
   }
   .fidelity-positions .position-identity small {
-    font-size: 10px;
-    margin-top: 3px;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 11px;
     line-height: 1.4;
   }
   .fidelity-positions .asset-cell {
     display: flex;
-    gap: 10px;
+    gap: 12px;
     flex-wrap: nowrap;
     align-items: center;
   }
-  .fidelity-positions .asset-monogram,
-  .fidelity-transactions .asset-monogram {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    font-size: 11px;
-  }
-  .fidelity-positions .position-gain > strong.gain-percent,
-  .fidelity-positions .position-profit strong {
+  .fidelity-positions .position-gain > strong.gain-percent {
+    margin-top: 0;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
     white-space: nowrap;
   }
+  .fidelity-positions .position-profit strong,
   .fidelity-positions .position-value > strong {
     font-size: 12px;
+    white-space: nowrap;
   }
-  .fidelity-positions :is(.position-mobile-label, .position-mobile-units),
-  .fidelity-transactions .transaction-mobile-label,
-  .fidelity-transactions .transaction-mobile-description {
+  .fidelity-positions
+    :is(.position-mobile-label, .position-mobile-units, .position-value-issue),
+  .fidelity-transactions .transaction-mobile-label {
     display: none;
   }
   .fidelity-positions .position-quote small.quote-issue {
@@ -242,9 +288,9 @@
     padding: 18px;
     margin: 0;
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    box-shadow: 0 10px 40px #101f301a;
+    border: 1px solid var(--surface-border);
+    border-radius: 14px;
+    box-shadow: 0 18px 48px var(--dialog-shadow-color);
     text-align: left;
   }
   .fidelity-positions .position-details .list-detail-panel > div {
@@ -275,14 +321,17 @@
   .fidelity-transactions .transaction-identity {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
   }
   .fidelity-transactions .transaction-identity strong {
-    font-size: 12px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
   }
   .fidelity-transactions .transaction-identity .transaction-name {
-    font-size: 10px;
-    margin-top: 3px;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 11px;
     line-height: 1.4;
   }
   .fidelity-transactions .transaction-date time {
@@ -303,19 +352,33 @@
     > span:not(.transaction-mobile-label) {
     display: block;
   }
-  .fidelity-transactions .transaction-gain .gain-percent,
-  .fidelity-transactions .transaction-result-kind {
+  /* The percentage stays in the details panel and the report. */
+  .fidelity-transactions .transaction-gain .gain-percent {
     display: none;
+  }
+  /* "Realizado · FIFO" or "Lote · total" under the gain. */
+  .fidelity-transactions .transaction-result-kind {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 10px;
+    white-space: nowrap;
   }
   .fidelity-transactions .transaction-mobile-detail {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    gap: 12px;
     padding: 0;
     border: 0;
     background: none;
   }
+  .fidelity-transactions .transaction-mobile-detail dt {
+    color: var(--muted);
+    font-size: 11px;
+  }
   .fidelity-transactions .transaction-mobile-detail dd {
     margin: 4px 0 0;
+    overflow-wrap: anywhere;
   }
   .fidelity-transactions .transaction-explanation {
     font-size: 12px;
@@ -325,10 +388,18 @@
     line-height: 1.6;
     margin: 10px 0;
   }
+  /* Operation as a small tag. */
   .fidelity-transactions .order-badge {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 5px 8px;
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .holdings .table-footer {
+    flex-wrap: wrap;
+    gap: 6px 16px;
   }
   @media (min-width: 801px) and (max-width: 1200px) {
     :is(.fidelity-positions, .fidelity-transactions) table td,
@@ -338,59 +409,104 @@
     }
     :is(.fidelity-positions, .fidelity-transactions) table td:first-child,
     :is(.fidelity-positions, .fidelity-transactions) table th:first-child {
-      padding-left: 16px;
+      padding-left: 10px;
     }
     .fidelity-positions .position-identity a,
     .fidelity-transactions .transaction-identity strong {
-      font-size: 11px;
+      font-size: 12px;
     }
     .fidelity-positions .position-gain > strong.gain-percent,
     .fidelity-positions .position-profit strong,
     .fidelity-positions .position-value > strong,
     .fidelity-transactions .transaction-total > strong,
     .fidelity-transactions .transaction-gain strong {
-      font-size: 10px;
+      font-size: 11px;
     }
   }
 }
+
+/* Phones: the same rows become a list inside the panel, as in the
+   reference. Identity on the left; amounts on the right. Each row opens its
+   details from an invisible button laid over the row; the details panel
+   takes the next grid row. */
 @media screen and (max-width: 800px) {
-  :is(.fidelity-positions, .fidelity-transactions) {
+  :is(.fidelity-positions, .fidelity-transactions)
+    :is(.positions-toolbar, .transactions-toolbar) {
     position: relative;
+    gap: 10px;
+    padding: 16px 0 6px;
   }
-  :is(.fidelity-positions, .fidelity-transactions) .list-filter-menu {
-    display: block;
-    position: absolute;
-    top: -60px;
-    right: 0;
-    z-index: 6;
-  }
-  .fidelity-positions .positions-toolbar .position-period {
+  :is(.fidelity-positions, .fidelity-transactions)
+    :is(.position-filters, .transaction-filters, .position-period) {
     flex: 1 1 100%;
     width: 100%;
     min-width: 0;
     flex-wrap: nowrap;
-    margin-bottom: 12px;
   }
-  .fidelity-positions .positions-toolbar .position-period button {
+  :is(.fidelity-positions, .fidelity-transactions)
+    :is(.position-filters, .transaction-filters)
+    button {
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  /* Content-sized periods keep "Máximo" inside its own pill. */
+  .fidelity-positions .position-period button {
     flex: 1 1 auto;
-    padding-inline: 4px;
+    min-width: max-content;
+    min-height: 44px;
+    padding-inline: 6px;
   }
-  :is(.fidelity-positions, .fidelity-transactions) .list-filter-menu > summary {
+  :is(.positions-toolbar, .transactions-toolbar) .search {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    margin-left: 0;
+  }
+  :is(.fidelity-positions, .fidelity-transactions) .list-filter-menu {
+    display: block;
+    position: static;
+  }
+  :is(.fidelity-positions, .fidelity-transactions) .list-filter-menu > summary,
+  .transactions-export {
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+    background: var(--glass-bg);
+    box-shadow: inset 1px 1px 0 var(--glass-highlight);
+    color: var(--ink);
     list-style: none;
     cursor: pointer;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    border-radius: 12px;
-    color: var(--ink);
+  }
+  :is(.fidelity-positions, .fidelity-transactions)
+    .list-filter-menu
+    > summary
+    .icon,
+  .transactions-export .icon {
+    width: 18px;
+    height: 18px;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     .list-filter-menu
     > summary::-webkit-details-marker {
     display: none;
+  }
+  .transactions-export-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     .list-filter-menu::details-content {
@@ -401,64 +517,45 @@
     .list-filter-menu[open]::details-content {
     content-visibility: visible;
   }
+  /* The sort popover hangs from the toolbar's right edge, so it stays on
+     screen whichever button opened it. */
   :is(.fidelity-positions, .fidelity-transactions) .list-filter-content {
-    display: flex;
+    display: block;
     position: absolute;
-    top: 52px;
+    top: calc(100% + 2px);
     right: 0;
-    width: min(330px, calc(100vw - 32px));
-    flex-direction: column;
-    gap: 14px;
-    padding: 16px;
-    border: 1px solid var(--line);
+    z-index: 6;
+    width: min(330px, 100%);
+    padding: 14px;
+    border: 1px solid var(--surface-border);
+    border-radius: 16px;
     background: var(--surface);
-    border-radius: 14px;
-    box-shadow: 0 12px 40px #101f3020;
-  }
-  .fidelity-positions .positions-toolbar {
-    padding: 0;
-    min-height: 0;
-  }
-  .fidelity-transactions .transactions-toolbar {
-    padding: 0 0 14px;
+    box-shadow: 0 18px 48px var(--dialog-shadow-color);
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-order, .transaction-order) {
     width: 100%;
-    justify-content: space-between;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-order, .transaction-order)
     label {
     flex: 1;
+    min-width: 0;
+    min-height: 44px;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-order, .transaction-order)
     select {
-    min-height: 44px;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
     max-width: none;
     font-size: 13px;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-direction, .transaction-direction) {
-    min-height: 44px;
     min-width: 44px;
-  }
-  :is(.fidelity-positions, .fidelity-transactions)
-    :is(.position-filters, .transaction-filters) {
-    width: 100%;
-    gap: 7px;
-  }
-  :is(.fidelity-positions, .fidelity-transactions)
-    :is(.position-filters, .transaction-filters)
-    button {
-    flex: 1;
-    padding-inline: 8px;
-    justify-content: center;
     min-height: 44px;
-    font-size: 11px;
-    white-space: nowrap;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-context, .transaction-context) {
@@ -468,7 +565,10 @@
     padding: 0;
     clip-path: inset(50%);
     overflow: hidden;
+    white-space: nowrap;
   }
+
+  /* List rows. */
   :is(.fidelity-positions, .fidelity-transactions) table,
   :is(.fidelity-positions, .fidelity-transactions) table tbody {
     display: block;
@@ -480,139 +580,241 @@
   :is(.fidelity-positions, .fidelity-transactions) table tr {
     display: grid;
     position: relative;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px 8px;
-    padding: 14px;
-    margin: 0 0 12px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 15px;
-    box-shadow: 0 2px 6px #101f3003;
-  }
-  :is(.fidelity-positions, .fidelity-transactions) table td {
-    display: block;
-    padding: 0;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 2px 10px;
+    margin: 0;
+    padding: 12px 0;
     border: 0;
-    min-width: 0;
+    border-bottom: 1px solid var(--row-line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
+  :is(.fidelity-positions, .fidelity-transactions) table tr:last-child {
+    border-bottom: 0;
+  }
+  :is(.fidelity-positions, .fidelity-transactions) table td,
   :is(.fidelity-positions, .fidelity-transactions) table td:first-child,
   :is(.fidelity-positions, .fidelity-transactions) table td:last-child {
+    display: block;
+    min-width: 0;
     padding: 0;
+    border: 0;
   }
+  /* Column names are not shown in the list, but screen readers still
+     announce each value with its name. */
+  .fidelity-positions .position-mobile-label,
+  .fidelity-transactions .transaction-mobile-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  :is(.fidelity-positions, .fidelity-transactions)
+    :is(td > strong, .gain-percent) {
+    white-space: nowrap;
+  }
+
+  /* Positions: ticker with "9 un. · 644,70 €" (name in the overview), value,
+     then gain and return. */
   .fidelity-positions .positions-table .position-asset {
     display: contents;
   }
   .fidelity-positions .positions-table .asset-cell {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    padding-right: 40px;
-    align-items: center;
-    min-height: 34px;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    min-width: 0;
+    gap: 12px;
   }
   .fidelity-positions .position-identity a {
+    position: relative;
+    z-index: 2;
     font-size: 14px;
-    line-height: 1.2;
+    line-height: 1.3;
   }
   .fidelity-positions .position-identity small {
-    font-size: 10px;
-    margin-top: 3px;
+    margin-top: 2px;
+    overflow-wrap: anywhere;
   }
-  .fidelity-positions .positions-table .position-holding {
+  .fidelity-positions:not(.list-compact) .position-name {
+    display: none;
+  }
+  .fidelity-positions:not(.list-compact) .position-mobile-units {
     display: block;
-    grid-column: 1;
-    grid-row: 2;
-    text-align: left;
+  }
+  .fidelity-positions .positions-table :is(.position-holding, .position-quote) {
+    display: none;
   }
   .fidelity-positions .positions-table .position-value {
-    grid-column: 2;
-    grid-row: 2;
-    text-align: center;
+    grid-column: 2 / -1;
+    grid-row: 1;
+    text-align: right;
+  }
+  .fidelity-positions .position-value > strong {
+    font-size: 13px;
+  }
+  .fidelity-positions .position-value-issue {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
   }
   .fidelity-positions .positions-table .position-profit {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+  }
+  .fidelity-positions .positions-table .position-gain {
     grid-column: 3;
     grid-row: 2;
     text-align: right;
   }
-  .fidelity-positions .positions-table .position-quote {
+  .fidelity-positions
+    :is(.position-profit strong, .position-gain > strong.gain-percent) {
+    font-size: 12px;
+  }
+  /* The overview list shows only value and return. */
+  .fidelity-positions.list-compact .positions-table .position-profit {
     display: none;
   }
-  .fidelity-positions .position-mobile-label {
-    display: block;
-    font-size: 9px;
-    text-transform: uppercase;
-    font-weight: 500;
-    margin: 0 0 4px;
-    white-space: nowrap;
-    color: var(--muted);
+  .fidelity-positions.list-compact .positions-table .position-gain {
+    grid-column: 2 / -1;
   }
-  .fidelity-positions .positions-table .position-holding strong,
-  .fidelity-positions .positions-table .position-value strong,
-  .fidelity-positions .positions-table .position-profit strong {
-    font-size: 11px;
-    letter-spacing: -0.3px;
-    white-space: nowrap;
-  }
-  .fidelity-positions .positions-table .position-gain {
-    grid-row: 3;
+  /* Long amounts move under the asset, one per line, so the identity keeps
+     its width. Applies to the overview list too, which still omits the
+     gain in money. */
+  .fidelity-positions .position-wide-values .asset-cell {
     grid-column: 1 / -1;
-    padding: 9px 0 0;
-    border-top: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    grid-row: 1;
   }
-  .fidelity-positions .position-gain .position-mobile-label {
-    margin: 0;
-    font-size: 10px;
+  .fidelity-positions .positions-table .position-wide-values .position-value {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
-  .fidelity-positions .positions-table .position-gain > strong.gain-percent {
+  .fidelity-positions .positions-table .position-wide-values .position-profit {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .fidelity-positions .positions-table .position-wide-values .position-gain {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+  .fidelity-positions .position-wide-values :is(td > strong, .gain-percent) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Transactions: ticker and total, then "14 jun. 2024 · Compra" and the
+     gain. Quantity and unit price are in the details panel. */
+  .fidelity-transactions .transactions-table tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .fidelity-transactions .transactions-table .transaction-asset {
+    display: contents;
+  }
+  .fidelity-transactions .transaction-identity {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .fidelity-transactions .transaction-identity > div {
+    min-width: 0;
+  }
+  .fidelity-transactions .transaction-identity .asset-monogram,
+  .fidelity-transactions .transaction-identity .transaction-name {
+    display: none;
+  }
+  .fidelity-transactions .transaction-identity strong {
+    display: block;
+    overflow: hidden;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fidelity-transactions
+    .transactions-table
+    :is(.transaction-operation, .transaction-units, .transaction-price) {
+    display: none;
+  }
+  .fidelity-transactions .transactions-table .transaction-total {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+  .fidelity-transactions .transaction-total > strong {
     font-size: 13px;
   }
+  .fidelity-transactions .transactions-table .transaction-date {
+    grid-column: 1;
+    grid-row: 2;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Inline, so "14 jun. 2024 · Venda" stays on one line. */
+  .fidelity-transactions .transaction-date time {
+    display: inline;
+    font-size: 12px;
+  }
+  .fidelity-transactions .transaction-mobile-operation {
+    display: inline;
+  }
+  .fidelity-transactions .transactions-table .transaction-gain {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+  }
+  .fidelity-transactions .transaction-gain strong {
+    font-size: 12px;
+  }
+  .fidelity-transactions .transaction-result-kind {
+    display: none;
+  }
+
+  /* Details: the summary covers the row's main lines and the panel opens
+     below them. */
   .fidelity-positions .positions-table .position-actions,
   .fidelity-transactions .transactions-table .transaction-actions {
     display: contents;
   }
   :is(.fidelity-positions, .fidelity-transactions)
-    :is(.position-details, .transaction-details) {
+    :is(.position-details, .transaction-details),
+  :is(.fidelity-positions, .fidelity-transactions)
+    :is(.position-details, .transaction-details)::details-content {
     display: contents;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-details, .transaction-details)
     > summary {
-    position: absolute;
-    right: 5px;
-    top: 7px;
-    display: grid;
-    min-height: 44px;
-    width: 44px;
-    margin: 0;
+    grid-column: 1 / -1;
+    grid-row: 1 / span 2;
     z-index: 1;
+    width: auto;
+    height: 100%;
+    min-height: 44px;
+    margin: 0;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .position-wide-values .position-details > summary {
+    grid-row: 1 / span 4;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-details, .transaction-details)
     > summary
-    .list-more {
+    > * {
     display: none;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-details, .transaction-details)
-    > summary
-    .icon {
-    display: block;
-    width: 15px;
-    height: 15px;
-    transform: rotate(-90deg);
-  }
-  :is(.fidelity-positions, .fidelity-transactions)
-    :is(.position-details, .transaction-details)[open]
-    > summary
-    .icon {
-    transform: rotate(0);
-  }
-  :is(.fidelity-positions, .fidelity-transactions)
-    :is(.position-details, .transaction-details)::details-content {
-    display: contents;
+    > summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.position-details, .transaction-details):not([open])
@@ -621,16 +823,20 @@
   }
   :is(.fidelity-positions, .fidelity-transactions) .list-detail-panel {
     grid-column: 1 / -1;
-    grid-row: 4;
+    grid-row: 3;
     position: static;
     width: auto;
+    margin: 10px 0 0;
+    padding: 12px 0 0;
     border: 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--row-line);
     border-radius: 0;
     background: transparent;
-    padding: 12px 0 0;
     box-shadow: none;
     font-size: 12px;
+  }
+  .position-wide-values .list-detail-panel {
+    grid-row: 5;
   }
   .fidelity-positions .position-details .list-detail-panel {
     display: grid;
@@ -639,169 +845,6 @@
   }
   .fidelity-positions .position-details .list-detail-panel > div {
     margin: 0;
-  }
-  .fidelity-transactions .transactions-table tr {
-    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
-    gap: 10px 8px;
-  }
-  .fidelity-transactions .transactions-table .transaction-date {
-    display: block;
-    grid-column: 1;
-    grid-row: 1;
-    text-align: left;
-  }
-  .fidelity-transactions .transaction-date time {
-    font-size: 11px;
-  }
-  .fidelity-transactions .transactions-table .transaction-operation {
-    grid-column: 2;
-    grid-row: 1;
-    text-align: right;
-  }
-  .fidelity-transactions .transactions-table .transaction-asset {
-    display: contents;
-  }
-  .fidelity-transactions .transaction-identity {
-    grid-column: 1;
-    grid-row: 2;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-  }
-  .fidelity-transactions .transaction-identity strong {
-    font-size: 13px;
-  }
-  .fidelity-transactions .transaction-identity .transaction-name {
-    display: none;
-  }
-  .fidelity-transactions .transaction-mobile-description {
-    display: block;
-    font-size: 10px;
-    color: var(--muted);
-    margin-top: 3px;
-    white-space: normal;
-  }
-  .fidelity-transactions
-    .transactions-table
-    :is(.transaction-units, .transaction-price) {
-    display: none;
-  }
-  .fidelity-transactions .transactions-table .transaction-total {
-    grid-column: 2;
-    grid-row: 2;
-    text-align: right;
-    align-self: center;
-  }
-  .fidelity-transactions .transaction-total > strong {
-    font-size: 13px;
-  }
-  .fidelity-transactions .transactions-table .transaction-gain {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    border-top: 1px solid var(--line);
-    padding-top: 9px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    text-align: right;
-    gap: 8px;
-  }
-  .fidelity-transactions .transaction-gain .transaction-mobile-label {
-    display: block;
-    margin: 0;
-    padding-left: 39px;
-    font-size: 10px;
-  }
-  .fidelity-transactions .transaction-gain strong {
-    font-size: 12px;
-  }
-  .fidelity-transactions .transaction-gain .gain-percent,
-  .fidelity-transactions .transaction-result-kind {
-    display: none;
-  }
-  .fidelity-transactions .transaction-details > summary {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .fidelity-transactions .transaction-details > summary:focus-visible {
-    opacity: 1;
-    outline-offset: 3px;
-    border-radius: 15px;
-  }
-  .fidelity-transactions .transaction-details > summary:focus-visible .icon {
-    visibility: hidden;
-  }
-  .fidelity-transactions .transaction-details[open] > summary {
-    inset: 0 0 auto auto;
-    width: 44px;
-    height: 44px;
-    opacity: 1;
-    background: var(--surface);
-    border-radius: 10px;
-  }
-  .fidelity-transactions .transaction-operation {
-    padding-right: 0;
-  }
-  .fidelity-transactions .transaction-wide-total .transaction-total {
-    grid-column: 1 / -1;
-    grid-row: 3;
-  }
-  .fidelity-transactions .transaction-wide-total .transaction-gain {
-    grid-row: 4;
-    display: block;
-  }
-  .fidelity-transactions
-    .transaction-wide-total
-    .transaction-gain
-    .transaction-mobile-label {
-    text-align: left;
-    padding-left: 0;
-    margin-bottom: 5px;
-  }
-  .fidelity-transactions
-    .transaction-wide-total
-    .transaction-gain
-    > span:not(.transaction-mobile-label) {
-    width: 100%;
-    display: block;
-  }
-  .fidelity-transactions .transaction-wide-total .list-detail-panel {
-    grid-row: 5;
-  }
-  .fidelity-transactions .transactions-table .transaction-long-amount {
-    font-size: 11px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .fidelity-positions .positions-table .position-profit strong {
-    overflow-wrap: anywhere;
-  }
-  .fidelity-positions
-    .position-wide-values
-    :is(.position-holding, .position-value, .position-profit) {
-    grid-column: 1 / -1;
-    display: flex !important;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .fidelity-positions .positions-table .position-wide-values .position-value {
-    grid-row: 3;
-  }
-  .fidelity-positions .positions-table .position-wide-values .position-profit {
-    grid-row: 4;
-  }
-  .fidelity-positions .positions-table .position-wide-values .position-gain {
-    grid-row: 5;
-  }
-  .fidelity-positions .position-wide-values .list-detail-panel {
-    grid-row: 6;
-  }
-  .fidelity-positions .position-wide-values .position-mobile-label {
-    margin-bottom: 0;
   }
 }
 @media print {
@@ -839,36 +882,22 @@
   .fidelity-transactions .transactions-table th:last-child {
     width: 26%;
   }
-  .fidelity-transactions .transaction-mobile-description,
-  .fidelity-transactions .asset-monogram {
+  .fidelity-transactions .asset-monogram,
+  .fidelity-positions .position-value-issue {
     display: none;
   }
   .fidelity-transactions .transaction-mobile-detail {
     display: block !important;
   }
+  /* Keep "Compra"/"Venda" on one line in the narrow report column. */
+  .fidelity-transactions .order-badge {
+    padding: 1px 4px;
+    font-size: inherit;
+    white-space: nowrap;
+  }
   .fidelity-transactions .transaction-result-kind,
   .fidelity-transactions .gain-percent {
     display: block;
-  }
-}
-
-@media screen and (min-width: 801px) {
-  :is(.fidelity-positions, .fidelity-transactions) {
-    display: flex;
-    flex-direction: column;
-  }
-  :is(.fidelity-positions, .fidelity-transactions)
-    :is(.positions-toolbar, .transactions-toolbar) {
-    order: 0;
-    padding: 0 0 8px;
-  }
-  :is(.fidelity-positions, .fidelity-transactions) table {
-    order: 1;
-  }
-  :is(.fidelity-positions, .fidelity-transactions)
-    :is(.position-context, .transaction-context) {
-    order: 2;
-    padding: 10px 0 0;
   }
 }
 
@@ -890,10 +919,10 @@
     width: 12%;
   }
   .fidelity-positions .positions-table th:nth-child(5) {
-    width: 10%;
+    width: 12%;
   }
   .fidelity-positions .positions-table th:nth-child(6) {
-    width: 12%;
+    width: 10%;
   }
   .fidelity-positions .positions-table th:nth-child(7) {
     width: 30%;
@@ -983,5 +1012,16 @@
   .fidelity-positions .position-details .list-detail-panel > div {
     display: block;
     margin: 0 0 5px;
+  }
+
+  /* On screen the status line follows the table; the report shows the
+     filter and sort context first, as the document order of the report. */
+  :is(.fidelity-positions, .fidelity-transactions) {
+    display: flex;
+    flex-direction: column;
+  }
+  :is(.fidelity-positions, .fidelity-transactions)
+    :is(.position-context, .transaction-context) {
+    order: -1;
   }
 }

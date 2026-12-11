@@ -3,14 +3,12 @@ import { useLayoutEffect, useRef } from "react";
 import { Icon } from "./icon";
 export function Dialog({
   title,
-  eyebrow,
   onClose,
   closeDisabled = false,
   className,
   children,
 }: {
   title: string;
-  eyebrow?: string;
   onClose: () => void;
   closeDisabled?: boolean;
   className?: string;
@@ -39,10 +37,7 @@ export function Dialog({
       aria-labelledby="dialog-title"
     >
       <div className="dialog-heading">
-        <div>
-          {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-          <h2 id="dialog-title">{title}</h2>
-        </div>
+        <h2 id="dialog-title">{title}</h2>
         <button
           className="icon-button"
           aria-label="Fechar"

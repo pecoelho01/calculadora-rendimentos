@@ -8,7 +8,10 @@ import {
   openLocal,
   positionPeriodGroup,
 } from "../../../helpers/dashboard/dashboard-helpers";
-import { openListFilters } from "../../../helpers/dashboard/list-filters";
+import {
+  reverseListSort,
+  selectListSort,
+} from "../../../helpers/dashboard/list-filters";
 
 // "Hoje" fixo, no dia seguinte ao último fecho dos mocks (asOf em dashboard-helpers),
 // para que os períodos relativos (1M, 1A, …) não dependam da data da execução.
@@ -219,8 +222,6 @@ test("período da tabela é independente, aplica-se às posições abertas e ada
   });
   await oneYearPeriodButton.click();
   await expect(oneYearPeriodButton).toHaveAttribute("aria-pressed", "true");
-  if ((page.viewportSize()?.width ?? 1440) <= 800)
-    await page.locator(".list-filter-menu summary").click();
   await page.locator(".position-filters button").nth(2).click();
   await expect(page.locator(".position-closed .position-gain")).toContainText(
     "Realizado",
@@ -286,7 +287,7 @@ test("organizar posições por estado, valor e rentabilidade sem confundir zero 
   const tickers = () => page.locator(".position-identity a").allTextContents();
   await expect(rows).toHaveCount(5);
   await expect(rows.first().locator(".position-value")).toContainText(
-    "1400,00",
+    "1 400,00",
   );
   expect((await tickers()).map((ticker) => ticker.trim())).toEqual([
     "TEST",
@@ -312,10 +313,7 @@ test("organizar posições por estado, valor e rentabilidade sem confundir zero 
   await expect(fx.locator(".position-quote")).toContainText(
     "Cotação em USD; carteira em EUR",
   );
-  await openListFilters(page, "posições");
-  await page
-    .getByRole("button", { name: "Ordenação descendente. Inverter ordem" })
-    .click();
+  await reverseListSort(page, "posições");
   expect((await tickers()).map((ticker) => ticker.trim())).toEqual([
     "ZERO",
     "AAA",
@@ -323,9 +321,9 @@ test("organizar posições por estado, valor e rentabilidade sem confundir zero 
     "FX",
     "MISSING",
   ]);
-  await page.getByLabel("Ordenar posições por").selectOption("return");
+  await selectListSort(page, "posições", "return", 5);
   await expect(rows.first()).toContainText("AAA");
-  await page.getByLabel("Ordenar posições por").selectOption("asset");
+  await selectListSort(page, "posições", "asset", 0);
   await expect(rows.first()).toContainText("AAA");
   if (testInfo.project.name === "desktop") {
     await page.locator("th").first().getByRole("button").click();
@@ -335,7 +333,6 @@ test("organizar posições por estado, valor e rentabilidade sem confundir zero 
     );
     await expect(rows.first()).toContainText("ZERO");
   }
-  await openListFilters(page, "posições");
   await page.getByRole("button", { name: "Fechadas 1", exact: true }).click();
   await expect(rows).toHaveCount(1);
   await expect(rows.first().locator(".position-profit")).toContainText(

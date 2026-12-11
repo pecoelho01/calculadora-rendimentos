@@ -90,7 +90,7 @@ test("importar, calcular, persistir, filtrar e imprimir", async ({
       buffer: Buffer.from(csv),
     });
   await confirmCsvReview(page);
-  await expect(page.locator(".metric").nth(0)).toContainText("2100,00");
+  await expect(page.locator(".metric").nth(0)).toContainText("2 100,00");
   await expect(page.locator(".metric").nth(1)).toContainText("550,00");
   await expect(
     page.locator(".metric").nth(1).locator(":scope > strong"),
@@ -138,11 +138,20 @@ test("importar, calcular, persistir, filtrar e imprimir", async ({
     .locator(".transaction-gain");
   await expect(sale).toContainText("150,00");
   await expect(sale).toContainText("+30%");
-  await expect(sale).toContainText("Realizado");
-  await expect(page.locator("table")).not.toContainText("FIFO");
+  await expect(sale).toContainText("Realizado · FIFO");
+  // Only sales are labelled FIFO; purchases show the total gain of their lot.
+  await expect(firstBuy).not.toContainText("FIFO");
+  await expect(secondBuy).not.toContainText("FIFO");
   await expect(firstBuy).toContainText("350,00");
   await expect(firstBuy).toContainText("+35%");
-  await expect(firstBuy).toContainText("5 em carteira");
+  // The lot's remaining units moved from the gain note to the row details.
+  await expect(firstBuy).toContainText("Lote · total");
+  await expect(
+    page
+      .locator("tbody tr")
+      .filter({ has: page.locator('time[datetime="2024-01-01"]') })
+      .locator(".transaction-detail-result"),
+  ).toContainText("5 em carteira");
   await expect(secondBuy).toContainText("200,00");
   await expect(secondBuy).toContainText("+16,67%");
   const screenViewport = page.viewportSize()!;

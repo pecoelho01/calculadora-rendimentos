@@ -56,12 +56,23 @@ test("explorar rentabilidade por rato, toque e teclado sem confundir o históric
   expect(selectorPosition).not.toBeNull();
   expect(currentPosition).not.toBeNull();
   expect(panelHeadingPosition).not.toBeNull();
-  expect(
+  // O seletor de métrica fica no cabeçalho do cartão (à direita do título no
+  // desktop) e acima do valor em destaque, sem se sobrepor a nenhum deles.
+  expect(selectorPosition!.y).toBeGreaterThanOrEqual(panelHeadingPosition!.y);
+  expect(selectorPosition!.y + selectorPosition!.height).toBeLessThanOrEqual(
     panelHeadingPosition!.y + panelHeadingPosition!.height,
-  ).toBeLessThanOrEqual(selectorPosition!.y);
+  );
   expect(selectorPosition!.y + selectorPosition!.height).toBeLessThan(
     currentPosition!.y,
   );
+  if (testInfo.project.name === "desktop") {
+    const titlePosition = await panelHeading
+      .getByRole("heading", { name: "Rentabilidade", exact: true })
+      .boundingBox();
+    expect(selectorPosition!.x).toBeGreaterThan(
+      titlePosition!.x + titlePosition!.width,
+    );
+  }
   const originalViewport = page.viewportSize()!;
   await page.setViewportSize({ width: 360, height: 800 });
   for (const button of await modeSelector.getByRole("button").all()) {
@@ -197,6 +208,12 @@ test("alternar ROI total e posições abertas com FIFO no resumo, histórico e i
   await choosePerformanceMode(page, "Posições atuais");
   await expect(current).toContainText("+23,53%");
   await expect(current).toContainText("custo FIFO");
+  // On screen the mode and period are already in the controls above.
+  await expect(current.locator(".performance-subtitle")).toHaveText(
+    "Retorno simples",
+    { useInnerText: true },
+  );
+  await expect(current).not.toContainText("TWR");
   await expect(page.locator(".metric").nth(2)).toContainText("150,00");
   await expect(page.locator("tbody tr").first()).toContainText("113,33");
   const chart = page.getByRole("slider", { name: "Data da rentabilidade" });
@@ -209,7 +226,11 @@ test("alternar ROI total e posições abertas com FIFO no resumo, histórico e i
     .locator(".performance")
     .screenshot({ path: testInfo.outputPath("fifo-posicoes-abertas.png") });
   await page.emulateMedia({ media: "print" });
-  await expect(current).toContainText("Ganho nas posições atuais");
+  // The report has no controls, so it spells out the mode and the period.
+  await expect(current.locator(".performance-subtitle")).toContainText(
+    "Retorno simples · posições atuais · ",
+    { useInnerText: true },
+  );
   await expect(current).toBeVisible();
   await expect(
     page.getByRole("group", { name: "Métrica do gráfico" }),
@@ -223,6 +244,7 @@ test("alternar ROI total e posições abertas com FIFO no resumo, histórico e i
   await chart.press("Home");
   await expect(page.locator(".chart-readout")).toContainText("-9,09%");
   await expect(current).toContainText("+27,27%");
+  await expect(current).toContainText("TWR · Máximo");
   await page
     .getByLabel("Importar ficheiro CSV", { exact: true })
     .setInputFiles({
@@ -352,7 +374,7 @@ test("Os sete períodos recalculam o destaque e o hover sem benchmark", async ({
         }
       } else {
         for (const label of await axisLabels.allTextContents()) {
-          expect(label).toMatch(/\S+(?:\s+|\/)\d{2}$/);
+          expect(label).toMatch(/^\p{Ll}{3} \d{4}$/u);
           expect(label).not.toContain(":");
         }
         await expect(page.locator(".chart-limitations")).not.toContainText(
