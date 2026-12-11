@@ -46,7 +46,7 @@ test(
     const initialSystemBackground = await page
       .locator("body")
       .evaluate((body) => getComputedStyle(body).backgroundColor);
-    expect(initialSystemBackground).toBe("rgb(11, 20, 30)");
+    expect(initialSystemBackground).toBe("rgb(11, 14, 19)");
     await openSettings(page);
     const system = page.getByRole("radio", { name: "Sistema", exact: true });
     await expect(system).toBeChecked();
@@ -62,7 +62,7 @@ test(
           .locator("body")
           .evaluate((body) => getComputedStyle(body).backgroundColor),
       )
-      .toBe("rgb(245, 247, 249)");
+      .toBe("rgb(242, 243, 245)");
     await page.getByRole("radio", { name: "Escuro", exact: true }).check();
     await expect.poll(() => scheme(page)).toBe("dark");
     await page.emulateMedia({ colorScheme: "light" });
@@ -86,7 +86,7 @@ test(
           .locator("body")
           .evaluate((body) => getComputedStyle(body).backgroundColor),
       )
-      .toBe("rgb(11, 20, 30)");
+      .toBe("rgb(11, 14, 19)");
     await page.emulateMedia({ colorScheme: "light" });
     await expect
       .poll(() =>
@@ -94,7 +94,7 @@ test(
           .locator("body")
           .evaluate((body) => getComputedStyle(body).backgroundColor),
       )
-      .toBe("rgb(245, 247, 249)");
+      .toBe("rgb(242, 243, 245)");
     expect(errors).toEqual([]);
   },
 );
@@ -146,7 +146,7 @@ test(
           .locator("body")
           .evaluate((body) => getComputedStyle(body).backgroundColor),
       )
-      .toBe("rgb(245, 247, 249)");
+      .toBe("rgb(242, 243, 245)");
 
     const other = await context.newPage();
     await other.emulateMedia({ colorScheme: "light" });
@@ -168,19 +168,17 @@ test(
           .locator("body")
           .evaluate((body) => getComputedStyle(body).backgroundColor),
       )
-      .toBe("rgb(245, 247, 249)");
+      .toBe("rgb(242, 243, 245)");
     await expect(page.getByRole("radio", { name: "Sistema" })).toBeChecked();
   },
 );
 
 test(
-  "sincronizar o botão rápido da entrada com o seletor",
+  "sincronizar o seletor de tema da entrada com as definições",
   { tag: "@desktop-only" },
   async ({ page }) => {
     await page.goto("/");
-    await page
-      .getByRole("button", { name: "Ativar tema escuro", exact: true })
-      .click();
+    await page.getByRole("radio", { name: "Escuro", exact: true }).check();
     await page
       .getByRole("button", { name: "Continuar sem sessão", exact: true })
       .click();
@@ -231,26 +229,20 @@ test(
       };
     });
     await page.goto("/");
-    await page
-      .getByRole("button", { name: "Ativar tema escuro" })
-      .first()
-      .click();
-    await expect(page.locator(".theme-control").first()).toHaveAccessibleName(
-      "Ativar tema claro",
-    );
+    const darkTheme = page.getByRole("radio", { name: "Escuro", exact: true });
+    await darkTheme.check();
+    await expect(darkTheme).toBeChecked();
     const createAccountButton = page.getByRole("button", {
       name: "Criar conta",
       exact: true,
     });
     if (await createAccountButton.isVisible().catch(() => false)) {
       await createAccountButton.click();
-      await expect(page.locator(".theme-control")).toHaveCount(2);
-      await expect(page.locator(".theme-control").nth(1)).toHaveAccessibleName(
-        "Ativar tema claro",
+      // The entry header keeps its single theme picker while the form is open.
+      await expect(page.getByRole("radiogroup", { name: "Tema" })).toHaveCount(
+        1,
       );
-      await expect(page.locator(".theme-control").first()).toHaveAccessibleName(
-        "Ativar tema claro",
-      );
+      await expect(darkTheme).toBeChecked();
       await page.keyboard.press("Escape");
     }
     await page
@@ -301,7 +293,9 @@ test("apresentar dados e diálogos em escuro e imprimir em claro", async ({
       ),
     });
   await confirmCsvReview(page);
-  await expect(page.locator(".metric").first()).toContainText("1400,00");
+  await expect(
+    page.locator(".metric").filter({ hasText: "Valor atual" }),
+  ).toContainText("1400,00");
   await navigateTo(page, "Visão geral");
   await expect(page.locator(".performance-current")).toBeVisible();
   expect(
@@ -332,10 +326,21 @@ test("apresentar dados e diálogos em escuro e imprimir em claro", async ({
   await page.keyboard.press("Escape");
   await navigateTo(page, "Visão geral");
   await expect(page.locator(".metric").first()).toContainText("1400,00");
+  const screenOnlyControls = [
+    page.locator(".data-actions"),
+    page.locator(".refresh-prices"),
+    page.locator(".market-source"),
+  ];
+  // On phones some of these live in the secondary menu, closed here.
+  const isDesktop = testInfo.project.name === "desktop";
+  for (const control of screenOnlyControls) {
+    if (isDesktop) await expect(control).toBeVisible();
+    else await expect(control).toHaveCount(1);
+  }
   await page.emulateMedia({ media: "print" });
   await expect.poll(() => scheme(page)).toBe("light");
-  await expect(page.locator(".theme-selector")).toBeHidden();
-  await expect(page.locator(".theme-control").first()).toBeHidden();
+  for (const control of screenOnlyControls) await expect(control).toBeHidden();
+  await expect(page.locator(".portfolio-print-context")).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath("impressao-clara.png"),
     fullPage: true,

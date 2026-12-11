@@ -42,11 +42,11 @@ test("iniciar sessão, alternar modo, sair e trocar utilizador preserva isolamen
   await expect(
     selectedPortfolio(page).getByText(localPortfolio.name, { exact: true }),
   ).toHaveCount(0);
-  await accountAction(page, "Usar modo local");
+  await accountAction(page, "Modo local");
   await expect(
     selectedPortfolio(page).getByText(localPortfolio.name, { exact: true }),
   ).toBeVisible();
-  await accountAction(page, "Abrir carteiras da conta");
+  await accountAction(page, "Modo conta");
   await expect(
     selectedPortfolio(page).getByText("Carteira da Ana", { exact: true }),
   ).toBeVisible();
@@ -194,7 +194,7 @@ test(
             .portfolioReads,
       ),
     ).toBe(0);
-    await accountAction(page, "Usar modo local");
+    await accountAction(page, "Modo local");
     await expect(
       selectedPortfolio(page).getByText(localPortfolio.name, { exact: true }),
     ).toBeVisible();

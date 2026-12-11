@@ -174,7 +174,7 @@ test("sidebar local permite registo e login sem duplicar controlos no dashboard"
   await openAccountSettings(page);
   await expect(page).toHaveURL(/\/definicoes$/);
   await expect(
-    page.getByText("ana@example.test", { exact: true }),
+    page.getByRole("main").getByText("ana@example.test", { exact: true }),
   ).toBeVisible();
   await expect(page.locator(".metrics")).toHaveCount(0);
   await assertNoOverflow(page);
@@ -182,14 +182,12 @@ test("sidebar local permite registo e login sem duplicar controlos no dashboard"
     path: testInfo.outputPath("definicoes-conta.png"),
     fullPage: true,
   });
-  await page
-    .getByRole("button", { name: "Usar modo local", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Modo local", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Definições da conta", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("ana@example.test", { exact: true }),
+    page.getByRole("main").getByText("ana@example.test", { exact: true }),
   ).toBeVisible();
   await page
     .getByRole("link", { name: "Voltar às carteiras", exact: true })
@@ -201,9 +199,12 @@ test("sidebar local permite registo e login sem duplicar controlos no dashboard"
     selectedPortfolio(page).getByText(localPortfolio.name, { exact: true }),
   ).toBeVisible();
   await openAccountSettings(page);
-  await expect(
-    page.getByRole("button", { name: "Abrir carteiras da conta", exact: true }),
-  ).toBeVisible();
+  const accountModeButton = page.getByRole("button", {
+    name: "Modo conta",
+    exact: true,
+  });
+  await expect(accountModeButton).toBeVisible();
+  await expect(accountModeButton).toHaveAttribute("aria-pressed", "false");
   expect(
     await page.evaluate((key) => localStorage.getItem(key), storageKey),
   ).toBe(localJson);
@@ -213,7 +214,7 @@ test("sidebar local permite registo e login sem duplicar controlos no dashboard"
     page.getByRole("heading", { name: "Definições da conta", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("ana@example.test", { exact: true }),
+    page.getByRole("main").getByText("ana@example.test", { exact: true }),
   ).toBeVisible();
   await assertNoOverflow(page);
 });
@@ -228,7 +229,7 @@ for (const localMode of [false, true]) {
     await expect(
       selectedPortfolio(page).getByText("Carteira da Ana", { exact: true }),
     ).toBeVisible();
-    if (localMode) await accountAction(page, "Usar modo local");
+    if (localMode) await accountAction(page, "Modo local");
     await openSidebar(page);
     const sidebar = page.locator("#workspace-sidebar");
     await expect(
@@ -336,7 +337,7 @@ test("ignorar resposta pendente depois de mudar para modo local", async ({
   await expect.poll(() => state.authBlocked).toBe(true);
   await page
     .locator(".account-actions")
-    .getByRole("button", { name: "Usar modo local", exact: true })
+    .getByRole("button", { name: "Modo local", exact: true })
     .click();
   await expect(page.locator(".local-badge")).toContainText("Modo local");
   state.releaseAuth();
