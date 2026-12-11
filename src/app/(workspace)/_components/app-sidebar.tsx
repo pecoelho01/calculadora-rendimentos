@@ -31,13 +31,12 @@ export function AppSidebar({
   sidebar,
   mobileNavigation,
   mobileTitle,
-  currency,
   children,
 }: {
   sidebar: ReactNode;
   mobileNavigation?: ReactNode;
-  mobileTitle: string;
-  currency?: string;
+  /** Section name for pages without a portfolio selector; none shows only the brand. */
+  mobileTitle?: string;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(true);
@@ -164,14 +163,21 @@ export function AppSidebar({
         >
           <Icon name="panel" />
         </button>
-        <div className="mobile-workspace-title">
-          <span>
+        <div
+          className={`mobile-workspace-title ${mobileTitle ? "" : "brand-only"}`}
+        >
+          {mobileTitle ? null : (
+            <span
+              className="brand-mark"
+              aria-hidden="true"
+            >
+              <Icon name="trend" />
+            </span>
+          )}
+          <span className="mobile-brand-name">
             rendimentos<span className="brand-dot">.</span>
           </span>
-          <strong>
-            <span>{mobileTitle}</span>{" "}
-            {currency ? <small>{currency}</small> : null}
-          </strong>
+          {mobileTitle ? <strong>{mobileTitle}</strong> : null}
         </div>
       </header>
       <dialog

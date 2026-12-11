@@ -1,3 +1,5 @@
+import { Icon, type IconName } from "@/components/icon";
+
 type MetricHighlight = {
   text: string;
   trend: number | null;
@@ -5,6 +7,8 @@ type MetricHighlight = {
 
 type PortfolioMetricProps = {
   label: string;
+  /** Small icon before the label, in the label's colour. */
+  icon?: IconName;
   value: string;
   detail?: string;
   /** Coloured variation shown before the detail, such as "+550,00 €". */
@@ -22,6 +26,7 @@ function trendClassName(trend: number | null | undefined) {
 
 export function PortfolioMetric({
   label,
+  icon,
   value,
   detail,
   highlight,
@@ -32,7 +37,10 @@ export function PortfolioMetric({
 
   return (
     <section className={featured ? "metric featured" : "metric"}>
-      <div className="metric-label">{label}</div>
+      <div className="metric-label">
+        {icon ? <Icon name={icon} /> : null}
+        {label}
+      </div>
       <strong className={trendClassName(trend)}>{value}</strong>
       {hasDetail ? (
         <small>

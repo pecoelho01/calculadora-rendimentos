@@ -208,7 +208,11 @@ test("alternar ROI total e posições abertas com FIFO no resumo, histórico e i
   await choosePerformanceMode(page, "Posições atuais");
   await expect(current).toContainText("+23,53%");
   await expect(current).toContainText("custo FIFO");
-  await expect(current).toContainText("Retorno simples · posições atuais");
+  // On screen the mode and period are already in the controls above.
+  await expect(current.locator(".performance-subtitle")).toHaveText(
+    "Retorno simples",
+    { useInnerText: true },
+  );
   await expect(current).not.toContainText("TWR");
   await expect(page.locator(".metric").nth(2)).toContainText("150,00");
   await expect(page.locator("tbody tr").first()).toContainText("113,33");
@@ -222,7 +226,11 @@ test("alternar ROI total e posições abertas com FIFO no resumo, histórico e i
     .locator(".performance")
     .screenshot({ path: testInfo.outputPath("fifo-posicoes-abertas.png") });
   await page.emulateMedia({ media: "print" });
-  await expect(current).toContainText("Retorno simples · posições atuais");
+  // The report has no controls, so it spells out the mode and the period.
+  await expect(current.locator(".performance-subtitle")).toContainText(
+    "Retorno simples · posições atuais · ",
+    { useInnerText: true },
+  );
   await expect(current).toBeVisible();
   await expect(
     page.getByRole("group", { name: "Métrica do gráfico" }),

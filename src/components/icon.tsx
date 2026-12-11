@@ -32,6 +32,11 @@ const paths = {
   mail: "M3 5h18v14H3z M3 6l9 7 9-7",
   lock: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4",
   clock: "M12 7v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0",
+  check: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M8 12l3 3 5-6",
+  cart: "M3 4h2l2.5 11h11L21 7H6 M9 20h.01 M18 20h.01",
+  list: "M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01",
+  "arrow-down-right": "M7 7l10 10 M17 7v10H7",
+  "arrow-up-right": "M7 17 17 7 M7 7h10v10",
   eye: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
 } as const;
 

@@ -90,7 +90,7 @@ test("importar, calcular, persistir, filtrar e imprimir", async ({
       buffer: Buffer.from(csv),
     });
   await confirmCsvReview(page);
-  await expect(page.locator(".metric").nth(0)).toContainText("2100,00");
+  await expect(page.locator(".metric").nth(0)).toContainText("2 100,00");
   await expect(page.locator(".metric").nth(1)).toContainText("550,00");
   await expect(
     page.locator(".metric").nth(1).locator(":scope > strong"),

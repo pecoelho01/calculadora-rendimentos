@@ -26,7 +26,7 @@ test("renomear por botão direito ou edição preserva seleção, transações e
       buffer: Buffer.from(csv),
     });
   await confirmCsvReview(page);
-  await expect(page.locator(".metric").first()).toContainText("2100,00");
+  await expect(page.locator(".metric").first()).toContainText("2 100,00");
   const original = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("rendimentos.portfolios.v1")!),
   );
@@ -82,7 +82,7 @@ test("renomear por botão direito ou edição preserva seleção, transações e
   await openSidebar(page);
   await expect(renamed).toBeVisible();
   await renamed.click();
-  await expect(page.locator(".metric").first()).toContainText("2100,00");
+  await expect(page.locator(".metric").first()).toContainText("2 100,00");
   await page.reload();
   await expect(
     selectedPortfolio(page).filter({ hasText: "Investimentos a longo prazo" }),

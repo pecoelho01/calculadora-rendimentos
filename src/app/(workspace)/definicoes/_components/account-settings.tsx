@@ -53,75 +53,81 @@ function usageLabel(usage: StorageUsage | null) {
   return `${portfolios} · ${transactions}`;
 }
 
-function LocalModeCard() {
-  return (
-    <section
-      className="settings-card"
-      aria-labelledby="local-mode-title"
-    >
-      <h2 id="local-mode-title">Modo local</h2>
-      <p>
-        As carteiras ficam apenas neste navegador. Inicia sessão pelo menu para
-        aceder às carteiras da tua conta.
-      </p>
-    </section>
-  );
-}
-
 type StorageCardProps = {
   isAccountMode: boolean;
   storageModeControls?: ReactNode;
   usage: StorageUsage | null;
   saveState: AccountSettingsProps["saveState"];
   canMigrate: boolean;
+  hasPortfolios: boolean;
   onReloadAccount: () => Promise<void>;
   onMigrateLocal: () => Promise<void>;
+  onExportBackup: () => void;
 };
 
+/**
+ * Where the portfolios are kept, how many there are and the backup export.
+ * Both modes share this card; only the account mode has the extra actions.
+ */
 function StorageCard({
   isAccountMode,
   storageModeControls,
   usage,
   saveState,
   canMigrate,
+  hasPortfolios,
   onReloadAccount,
   onMigrateLocal,
+  onExportBackup,
 }: StorageCardProps) {
+  const storageNote = isAccountMode
+    ? "Carteiras guardadas na tua conta."
+    : "Modo local: carteiras guardadas neste navegador.";
+
   return (
     <section
       className="settings-card storage-card"
       aria-labelledby="storage-card-title"
     >
-      <h2 id="storage-card-title">Armazenamento das carteiras</h2>
-      <p>
-        {isAccountMode
-          ? "Carteiras guardadas na tua conta."
-          : "Carteiras guardadas neste navegador."}{" "}
-        Os modos local e conta são independentes.
-      </p>
+      <h2 id="storage-card-title">
+        <Icon name="shield" /> Armazenamento
+      </h2>
+      <p>{storageNote}</p>
       {storageModeControls}
       <p className="storage-usage">
         <span>Utilização</span>
         <span className="storage-usage-count">{usageLabel(usage)}</span>
       </p>
-      {isAccountMode ? (
-        <div className="account-actions storage-account-actions">
-          <button
-            className="button secondary"
-            disabled={saveState === "saving"}
-            onClick={() => void onReloadAccount()}
-          >
-            Recarregar dados da conta
-          </button>
-          <button
-            className="button secondary"
-            disabled={!canMigrate}
-            onClick={() => void onMigrateLocal()}
-          >
-            Copiar carteiras locais para a conta
-          </button>
-        </div>
-      ) : null}
+      <p className="storage-currency-note">
+        Cada carteira tem a sua moeda, sem conversão automática.
+      </p>
+      <div className="account-actions storage-account-actions">
+        {isAccountMode ? (
+          <>
+            <button
+              className="button secondary"
+              disabled={saveState === "saving"}
+              onClick={() => void onReloadAccount()}
+            >
+              Recarregar dados da conta
+            </button>
+            <button
+              className="button secondary"
+              disabled={!canMigrate}
+              onClick={() => void onMigrateLocal()}
+            >
+              Copiar carteiras locais para a conta
+            </button>
+          </>
+        ) : null}
+        <button
+          className="button secondary settings-backup-action"
+          disabled={!hasPortfolios}
+          onClick={onExportBackup}
+        >
+          <Icon name="download" /> Exportar backup JSON
+        </button>
+      </div>
     </section>
   );
 }
@@ -133,7 +139,6 @@ function AppearanceCard() {
       aria-labelledby="appearance-card-title"
     >
       <h2 id="appearance-card-title">Aparência</h2>
-      <p>Personaliza a aparência do teu espaço.</p>
       <div className="settings-row">
         <strong>Tema</strong>
         <ThemePicker />
@@ -162,41 +167,6 @@ function PreferencesCard({ isAccountMode }: { isAccountMode: boolean }) {
         <strong>Período predefinido das posições</strong>
         <PositionsPeriodSelector />
       </div>
-    </section>
-  );
-}
-
-type DataControlCardProps = {
-  hasPortfolios: boolean;
-  onExportBackup: () => void;
-};
-
-function DataControlCard({
-  hasPortfolios,
-  onExportBackup,
-}: DataControlCardProps) {
-  return (
-    <section
-      className="settings-card"
-      aria-labelledby="data-control-title"
-    >
-      <h2 id="data-control-title">As tuas carteiras, sob o teu controlo.</h2>
-      <p>
-        Acede aos investimentos através da tua conta ou mantém os dados neste
-        navegador, em modo local. Cada carteira mantém a sua moeda, sem
-        conversão automática.
-      </p>
-      <p>
-        Exporta uma cópia JSON das carteiras do modo ativo para poderes
-        recuperar os teus dados.
-      </p>
-      <button
-        className="button secondary settings-backup-action"
-        disabled={!hasPortfolios}
-        onClick={onExportBackup}
-      >
-        <Icon name="download" /> Exportar backup JSON
-      </button>
     </section>
   );
 }
@@ -245,28 +215,22 @@ export function AccountSettings({
           {saveStatusLabel}
         </p>
       ) : null}
+      {accountControls ? null : accountFeedback}
       <div className="account-settings-grid">
-        <div className="settings-column">
-          {accountControls ?? <LocalModeCard />}
-          {accountControls ? null : accountFeedback}
-          <StorageCard
-            isAccountMode={isAccountMode}
-            storageModeControls={storageModeControls}
-            usage={usage}
-            saveState={saveState}
-            canMigrate={canMigrate}
-            onReloadAccount={onReloadAccount}
-            onMigrateLocal={onMigrateLocal}
-          />
-        </div>
-        <div className="settings-column">
-          <AppearanceCard />
-          <PreferencesCard isAccountMode={isAccountMode} />
-          <DataControlCard
-            hasPortfolios={hasPortfolios}
-            onExportBackup={onExportBackup}
-          />
-        </div>
+        {accountControls}
+        <StorageCard
+          isAccountMode={isAccountMode}
+          storageModeControls={storageModeControls}
+          usage={usage}
+          saveState={saveState}
+          canMigrate={canMigrate}
+          hasPortfolios={hasPortfolios}
+          onReloadAccount={onReloadAccount}
+          onMigrateLocal={onMigrateLocal}
+          onExportBackup={onExportBackup}
+        />
+        <AppearanceCard />
+        <PreferencesCard isAccountMode={isAccountMode} />
       </div>
       {storageBroken ? (
         <div

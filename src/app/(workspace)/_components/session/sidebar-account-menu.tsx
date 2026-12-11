@@ -28,33 +28,29 @@ export function SidebarAccountMenu({
       />
     );
 
+  // Without accounts the "Modo local" badge already says where the data is
+  // kept; the entry page explains that accounts are unavailable.
+  if (!configured) return null;
+
   return (
     <section
       className="sidebar-account"
       aria-label="Acesso à conta"
     >
-      {configured ? (
-        <>
-          <button
-            className="button primary"
-            disabled={busy}
-            onClick={() => onOpenForm("login")}
-          >
-            Iniciar sessão
-          </button>
-          <button
-            className="button secondary"
-            disabled={busy}
-            onClick={() => onOpenForm("register")}
-          >
-            Criar conta
-          </button>
-        </>
-      ) : (
-        <p className="subtle">
-          As contas estão indisponíveis. Podes continuar no modo local.
-        </p>
-      )}
+      <button
+        className="button primary"
+        disabled={busy}
+        onClick={() => onOpenForm("login")}
+      >
+        Iniciar sessão
+      </button>
+      <button
+        className="button secondary"
+        disabled={busy}
+        onClick={() => onOpenForm("register")}
+      >
+        Criar conta
+      </button>
     </section>
   );
 }

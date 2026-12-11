@@ -34,6 +34,26 @@ type AllocationLegendItemProps = {
   onToggle: () => void;
 };
 
+/**
+ * Splits a formatted amount ("10 685,37 US$") at its last space so the
+ * currency can wrap onto its own line instead of breaking inside the number.
+ */
+function DonutAmount({ value }: { value: string }) {
+  const lastSpaceIndex = value.search(/\s\S*$/);
+  if (lastSpaceIndex === -1) return <>{value}</>;
+
+  return (
+    <>
+      <span className="donut-amount-part">
+        {value.slice(0, lastSpaceIndex)}
+      </span>{" "}
+      <span className="donut-amount-part">
+        {value.slice(lastSpaceIndex + 1)}
+      </span>
+    </>
+  );
+}
+
 function AllocationLegendItem({
   slice,
   isActive,
@@ -154,7 +174,9 @@ export function AllocationDonut({
           className={valueFirst ? "donut-center value-first" : "donut-center"}
         >
           <small className="donut-default">{centerLabel}</small>
-          <strong className="donut-default">{centerValue}</strong>
+          <strong className="donut-default">
+            <DonutAmount value={centerValue} />
+          </strong>
           {active ? (
             <>
               <small className="donut-selection">{active.label}</small>

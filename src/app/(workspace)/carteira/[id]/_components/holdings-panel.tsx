@@ -9,14 +9,13 @@ import { usePortfolioView } from "./portfolio-view-context";
 
 type HoldingsPanelProps = {
   title: string;
-  /** Short count next to the title, such as "12" or "3 abertas". */
-  countLabel: string;
+  /** Short badge next to the title in the overview, such as "3 abertas". */
+  countLabel?: string;
   /** Compact panel shown in the overview, with a link to the full list. */
   showAllHref?: string;
   emptyItems: "positions" | "transactions";
-  /** Counts shown at the start of the footer, such as "5 posições abertas". */
-  footerSummary?: string;
-  footerNote?: ReactNode;
+  /** Collapsed explanation shown under the table, such as how to read gains. */
+  note?: ReactNode;
   children: ReactNode;
 };
 
@@ -26,8 +25,7 @@ export function HoldingsPanel({
   countLabel,
   showAllHref,
   emptyItems,
-  footerSummary,
-  footerNote,
+  note,
   children,
 }: HoldingsPanelProps) {
   const { portfolio, search, setSearch } = usePortfolioView();
@@ -39,7 +37,13 @@ export function HoldingsPanel({
       <div className="panel-heading">
         <div>
           <h2>
-            {title} <span className="count">{countLabel}</span>
+            {title}
+            {countLabel ? (
+              <>
+                {" "}
+                <span className="count">{countLabel}</span>
+              </>
+            ) : null}
           </h2>
         </div>
         {/* The full lists carry the search in their own toolbar, next to
@@ -68,13 +72,12 @@ export function HoldingsPanel({
           emptyItems={emptyItems}
         />
       )}
-      <div className="table-footer">
-        {footerSummary ? (
-          <span className="table-footer-summary">{footerSummary}</span>
-        ) : null}
+      {note}
+      {/* On screen the currency is in the portfolio selector and the source
+          in the toolbar; the report has neither, so it keeps this line. */}
+      <div className="table-footer print-only">
         <span>
           Valores em {portfolio.currency} · Cotações sujeitas a atraso
-          {footerNote}
         </span>
       </div>
     </section>

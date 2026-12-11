@@ -5,7 +5,13 @@ import { Icon } from "@/components/icon";
 import { useTableSort } from "@/components/sortable-table/use-table-sort";
 import { SortableColumnHeading } from "@/components/sortable-table/sortable-column-heading";
 import type { SortDirection } from "@/components/sortable-table/use-table-sort";
-import { formatAssetMonogram } from "../../_components/format-values";
+import {
+  formatAssetMonogram,
+  formatMoney,
+  formatQuantity,
+  formatSignedMoney,
+  formatSignedPercent,
+} from "../../_components/format-values";
 import {
   closeDetailsOnEscape,
   ListSearch,
@@ -21,23 +27,6 @@ const monthFormat = new Intl.DateTimeFormat("pt-PT", {
   month: "short",
   timeZone: "UTC",
 });
-const quantity = (value: number) =>
-  value.toLocaleString("pt-PT", { maximumFractionDigits: 8 });
-
-function money(currency: Currency, value: number | null, signed = false) {
-  return value === null
-    ? "—"
-    : value.toLocaleString("pt-PT", {
-        style: "currency",
-        currency,
-        maximumFractionDigits: 2,
-        signDisplay: signed ? "exceptZero" : "auto",
-      });
-}
-const percent = (value: number | null) =>
-  value === null
-    ? "—"
-    : `${value.toLocaleString("pt-PT", { maximumFractionDigits: 2, signDisplay: "exceptZero" })}%`;
 
 function TransactionDetails({
   order,
@@ -50,11 +39,11 @@ function TransactionDetails({
   currency: Currency;
   onDelete: (id: string) => void;
 }) {
-  const formattedGain = money(currency, result.gain, true);
+  const formattedGain = formatSignedMoney(result.gain, currency);
   const remaining =
     result.shares === 0
       ? "Lote fechado"
-      : `${quantity(result.shares)} em carteira`;
+      : `${formatQuantity(result.shares)} em carteira`;
   return (
     <details
       className="transaction-details"
@@ -74,17 +63,18 @@ function TransactionDetails({
           <div>
             <dt>Quantidade</dt>
             <dd>
-              {quantity(order.shares)}{" "}
+              {formatQuantity(order.shares)}{" "}
               {order.shares === 1 ? "unidade" : "unidades"}
             </dd>
           </div>
           <div>
             <dt>Preço por unidade</dt>
-            <dd>{money(currency, order.pricebuy)}</dd>
+            <dd>{formatMoney(order.pricebuy, currency)}</dd>
           </div>
         </dl>
         <p className="transaction-detail-result">
-          <strong>{formattedGain}</strong> · {percent(result.percent)}
+          <strong>{formattedGain}</strong> ·{" "}
+          {formatSignedPercent(result.percent)}
           <br />
           {order.type === "sell"
             ? "Ganho realizado"
@@ -130,8 +120,8 @@ function TransactionRow({
   currency: Currency;
   onDelete: (id: string) => void;
 }) {
-  const formattedTotal = money(currency, total);
-  const formattedGain = money(currency, result.gain, true);
+  const formattedTotal = formatMoney(total, currency);
+  const formattedGain = formatSignedMoney(result.gain, currency);
   let gainClass = "";
   if (result.gain !== null && result.gain !== 0) {
     gainClass = result.gain > 0 ? "positive" : "negative";
@@ -139,13 +129,13 @@ function TransactionRow({
   const date = new Date(`${order.date}T00:00:00Z`);
   const formattedDate = `${date.getUTCDate()} ${monthFormat.format(date)} ${date.getUTCFullYear()}`;
   const operationName = order.type === "buy" ? "Compra" : "Venda";
-  // On phones each amount gets its own line when it would squeeze the asset.
-  const hasWideValues =
-    Math.max(formattedTotal.length, formattedGain.length) > 14;
+
   return (
-    <tr className={hasWideValues ? "transaction-wide-values" : undefined}>
+    <tr>
       <td className="transaction-date">
         <time dateTime={order.date}>{formattedDate}</time>
+        {/* Phones have no operation column: it follows the date instead. */}
+        <span className="transaction-mobile-operation"> · {operationName}</span>
       </td>
       <td className="transaction-asset">
         <div className="transaction-identity">
@@ -158,10 +148,6 @@ function TransactionRow({
           <div>
             <strong>{order.ticker}</strong>
             <small className="transaction-name">{order.name}</small>
-            <small className="transaction-mobile-description">
-              {operationName} · {quantity(order.shares)} ×{" "}
-              {money(currency, order.pricebuy)}
-            </small>
           </div>
         </div>
       </td>
@@ -169,9 +155,11 @@ function TransactionRow({
         <span className={`order-badge ${order.type}`}>{operationName}</span>
       </td>
       <td className="transaction-units">
-        <span>{quantity(order.shares)}</span>
+        <span>{formatQuantity(order.shares)}</span>
       </td>
-      <td className="transaction-price">{money(currency, order.pricebuy)}</td>
+      <td className="transaction-price">
+        {formatMoney(order.pricebuy, currency)}
+      </td>
       <td className="transaction-total">
         <span className="transaction-mobile-label">Total</span>
         <strong
@@ -192,7 +180,9 @@ function TransactionRow({
           >
             {formattedGain}
           </strong>
-          <span className="gain-percent">{percent(result.percent)}</span>
+          <span className="gain-percent">
+            {formatSignedPercent(result.percent)}
+          </span>
         </span>
         <small className="transaction-result-kind">
           {gainKindLabel(order, result)}

@@ -295,7 +295,7 @@ test("apresentar dados e diálogos em escuro e imprimir em claro", async ({
   await confirmCsvReview(page);
   await expect(
     page.locator(".metric").filter({ hasText: "Valor atual" }),
-  ).toContainText("1400,00");
+  ).toContainText("1 400,00");
   await navigateTo(page, "Visão geral");
   await expect(page.locator(".performance-current")).toBeVisible();
   expect(
@@ -325,18 +325,25 @@ test("apresentar dados e diálogos em escuro e imprimir em claro", async ({
   });
   await page.keyboard.press("Escape");
   await navigateTo(page, "Visão geral");
-  await expect(page.locator(".metric").first()).toContainText("1400,00");
+  await expect(page.locator(".metric").first()).toContainText("1 400,00");
   const screenOnlyControls = [
     page.locator(".data-actions"),
     page.locator(".refresh-prices"),
     page.locator(".market-source"),
   ];
-  // On phones some of these live in the secondary menu, closed here.
+  // The data menu and the market source are hidden or compact on phones;
+  // the refresh button is a visible icon button on every viewport.
   const isDesktop = testInfo.project.name === "desktop";
   for (const control of screenOnlyControls) {
     if (isDesktop) await expect(control).toBeVisible();
     else await expect(control).toHaveCount(1);
   }
+  const refreshButton = page.locator(".refresh-prices");
+  await expect(refreshButton).toBeVisible();
+  const refreshBox = await refreshButton.boundingBox();
+  const minimumTarget = isDesktop ? 40 : 44;
+  expect(refreshBox?.width).toBeGreaterThanOrEqual(minimumTarget);
+  expect(refreshBox?.height).toBeGreaterThanOrEqual(minimumTarget);
   await page.emulateMedia({ media: "print" });
   await expect.poll(() => scheme(page)).toBe("light");
   for (const control of screenOnlyControls) await expect(control).toBeHidden();

@@ -4,28 +4,15 @@ import { Icon } from "@/components/icon";
 import { usePortfoliosContext } from "@/app/(workspace)/_components/portfolios-provider";
 import type { PortfolioSection } from "@/app/(workspace)/_components/workspace-routes";
 
-const portfolioSectionDetails: Record<
-  PortfolioSection,
-  { title: string; description: string }
-> = {
-  overview: {
-    title: "Visão geral",
-    description: "O essencial da tua carteira, apresentado com clareza.",
-  },
-  positions: {
-    title: "Posições",
-    description: "As tuas posições e o seu desempenho.",
-  },
-  transactions: {
-    title: "Transações",
-    description: "O histórico de compras e vendas da tua carteira.",
-  },
+const portfolioSectionTitles: Record<PortfolioSection, string> = {
+  overview: "Visão geral",
+  positions: "Posições",
+  transactions: "Transações",
 };
 
 /** Page title of the current section, with the import and new order actions. */
 export function PortfolioHeader({ section }: { section: PortfolioSection }) {
   const { saveState, openModal } = usePortfoliosContext();
-  const details = portfolioSectionDetails[section];
   const saving = saveState === "saving";
   // Tests and screen readers have always used "Visão Geral" for this heading.
   const headingLabel = section === "overview" ? "Visão Geral" : undefined;
@@ -33,8 +20,7 @@ export function PortfolioHeader({ section }: { section: PortfolioSection }) {
   return (
     <div className="page-heading">
       <div>
-        <h1 aria-label={headingLabel}>{details.title}</h1>
-        <p>{details.description}</p>
+        <h1 aria-label={headingLabel}>{portfolioSectionTitles[section]}</h1>
       </div>
       <div className="heading-actions no-print">
         <button

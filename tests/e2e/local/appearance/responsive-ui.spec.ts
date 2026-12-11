@@ -87,7 +87,7 @@ test("trocar carteira pelo seletor e abrir conta pela navegação móvel", async
   await expect(page.locator(".positions-table")).toHaveCount(0);
   await selector.selectOption("euros");
   await expect(page.locator(".positions-table tbody tr")).toHaveCount(1);
-  await expect(page.locator(".metric.featured")).toContainText("1200,00");
+  await expect(page.locator(".metric.featured")).toContainText("1 200,00");
   if (testInfo.project.name === "mobile") {
     const navigation = page.getByRole("navigation", {
       name: "Navegação móvel",
@@ -200,9 +200,9 @@ test("respeitar a densidade das referências e calcular a pré-visualização da
   });
   await form.getByLabel("Quantidade", { exact: true }).fill("2");
   await form.getByLabel("Preço por unidade (EUR)", { exact: true }).fill("570");
-  await expect(form.locator("output")).toContainText("1140,00");
+  await expect(form.locator("output")).toContainText("1 140,00");
   await form.getByRole("radio", { name: "Venda", exact: true }).check();
-  await expect(form.locator("output")).toContainText("1140,00");
+  await expect(form.locator("output")).toContainText("1 140,00");
   await form.getByLabel("Quantidade", { exact: true }).fill("inválido");
   await expect(form.locator("output")).toHaveText("—");
   await form.getByRole("button", { name: "Cancelar", exact: true }).click();

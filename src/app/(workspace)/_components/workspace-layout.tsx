@@ -18,10 +18,9 @@ import { WorkspaceSidebar } from "./workspace-sidebar";
  */
 export function WorkspaceLayout({ children }: { children: ReactNode }) {
   const { ready, storageBroken } = usePortfoliosContext();
-  const { view, currentPortfolio } = useWorkspaceNavigation();
+  const { view } = useWorkspaceNavigation();
   // Account settings stay reachable while portfolios load or need recovery.
   const isAccountView = view === "account";
-  const isPortfolioView = view !== "notes" && !isAccountView;
 
   if (!ready && !isAccountView) return <LoadingScreen />;
   if (storageBroken !== null && !isAccountView)
@@ -29,8 +28,7 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
 
   return (
     <AppSidebar
-      mobileTitle={mobileBarTitle(view, currentPortfolio?.name)}
-      currency={isPortfolioView ? currentPortfolio?.currency : undefined}
+      mobileTitle={mobileBarTitle(view)}
       mobileNavigation={<MobileNavigation />}
       sidebar={<WorkspaceSidebar />}
     >
@@ -41,15 +39,15 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
   );
 }
 
-/** Notes and settings name their section; portfolio pages name the portfolio. */
-function mobileBarTitle(
-  view: WorkspaceView,
-  portfolioName: string | undefined,
-): string {
+/**
+ * Notes and settings name their section. Portfolio pages show only the brand:
+ * the portfolio selector right below is the single place with its name.
+ */
+function mobileBarTitle(view: WorkspaceView): string | undefined {
   if (view === "notes") return "Notas explicativas";
   if (view === "account") return "Definições";
 
-  return portfolioName ?? "As tuas carteiras";
+  return undefined;
 }
 
 function LoadingScreen() {

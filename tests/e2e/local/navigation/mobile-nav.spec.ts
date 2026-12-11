@@ -154,7 +154,11 @@ test("gaveta móvel contém o foco, fecha pelo fundo e adapta-se ao desktop", as
   await expect(
     page.getByRole("button", { name: "Abrir menu", exact: true }),
   ).toBeFocused();
-  await expect(page.locator(".mobile-workspace-title")).toContainText(
+  // The selector is the only place with the name; the top bar has the brand.
+  await expect(page.locator(".portfolio-selection-label")).toContainText(
+    "Carteira renomeada",
+  );
+  await expect(page.locator(".mobile-workspace-title")).not.toContainText(
     "Carteira renomeada",
   );
   await openSidebar(page);

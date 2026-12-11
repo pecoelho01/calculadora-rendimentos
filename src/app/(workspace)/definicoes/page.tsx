@@ -66,13 +66,15 @@ export default function AccountSettingsPage() {
         <div className="page-heading">
           <div>
             <h1>Definições da conta</h1>
-            <p>Conta, armazenamento e preferências do teu espaço.</p>
           </div>
+          {/* Icon only: the sidebar and the tab bar already navigate. */}
           <Link
-            className="button secondary account-back"
+            className="icon-button account-back"
             href={returnToPortfolioHref()}
+            aria-label="Voltar às carteiras"
+            title="Voltar às carteiras"
           >
-            <Icon name="arrow-left" /> Voltar às carteiras
+            <Icon name="arrow-left" />
           </Link>
         </div>
       </AccountSettings>

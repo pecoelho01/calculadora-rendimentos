@@ -227,7 +227,10 @@ test("alternar distribuição no mesmo card e alinhar altura com a rentabilidade
     name: "Distribuição da carteira",
     exact: true,
   });
-  const assetsButton = card.getByRole("button", { name: "ETFs", exact: true });
+  const assetsButton = card.getByRole("button", {
+    name: "Ativos",
+    exact: true,
+  });
   const geographyButton = card.getByRole("button", {
     name: "Geografia",
     exact: true,
@@ -385,7 +388,7 @@ test("explorar fatias dos ETFs e continentes por rato, toque e teclado", async (
     "3 ativos",
   );
   await expect(assetsChart.locator(".donut-default").last()).toHaveText(
-    /^2800,00\s€$/,
+    /^2\s800,00\s€$/,
   );
   const zero = assetsChart.getByRole("button", {
     name: "ZERO: 0%",

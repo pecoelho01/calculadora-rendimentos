@@ -158,7 +158,6 @@ export function WelcomeScreen({
           </h2>
           <p>
             Acompanha carteiras, transações e rentabilidade num único lugar.
-            Clareza em cada decisão.
           </p>
           <EntryPreview />
         </section>

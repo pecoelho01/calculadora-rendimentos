@@ -23,7 +23,7 @@ test("mostrar o resumo apenas na visão geral", async ({ page }) => {
     });
   await confirmCsvReview(page);
   await expect(page.locator(".metric")).toHaveCount(4);
-  await expect(page.locator(".metric").first()).toContainText("2100,00");
+  await expect(page.locator(".metric").first()).toContainText("2 100,00");
   await expect(
     page.locator(".list-compact").getByLabel("Período da rentabilidade"),
   ).toHaveCount(0);
@@ -65,7 +65,7 @@ test("mostrar o resumo apenas na visão geral", async ({ page }) => {
 
   await navigateTo(page, "Visão geral");
   await expect(page.locator(".metric")).toHaveCount(4);
-  await expect(page.locator(".metric").first()).toContainText("2100,00");
+  await expect(page.locator(".metric").first()).toContainText("2 100,00");
   await expect(page.locator(".charts-grid")).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 1, name: "Visão Geral", exact: true }),
@@ -85,7 +85,7 @@ test("distinguir carteira vazia de posições fechadas", async ({ page }) => {
       name: "Tipo de distribuição",
     });
 
-    for (const tabName of ["ETFs", "Geografia"]) {
+    for (const tabName of ["Ativos", "Geografia"]) {
       await distributionTabs.getByRole("button", { name: tabName }).click();
       const contentBounds = await allocationContent.boundingBox();
       const footerBounds = await allocationFooter.boundingBox();
@@ -251,11 +251,13 @@ test("acomodar totais elevados nos cartões e recuperar de um filtro sem vendas"
         .locator(".transactions-view")
         .evaluate((panel) => panel.scrollWidth <= panel.clientWidth),
     ).toBe(true);
-    const units = await page
-      .locator(".transaction-mobile-description")
-      .boundingBox();
-    const total = await page.locator(".transaction-total").boundingBox();
-    expect(units!.y + units!.height).toBeLessThanOrEqual(total!.y);
+    // Row 1 holds the ticker and the total; row 2 the date and the gain,
+    // side by side without overlapping, even with enormous amounts.
+    const identity = await page.locator(".transaction-identity").boundingBox();
+    const date = await page.locator(".transaction-date").boundingBox();
+    const gain = await page.locator(".transaction-gain").boundingBox();
+    expect(date!.y + 1).toBeGreaterThanOrEqual(identity!.y + identity!.height);
+    expect(date!.x + date!.width).toBeLessThanOrEqual(gain!.x + 1);
     expect(
       await page
         .locator(".transaction-total > strong, .transaction-gain strong")

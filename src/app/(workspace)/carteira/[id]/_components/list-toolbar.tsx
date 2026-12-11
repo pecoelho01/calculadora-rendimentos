@@ -44,8 +44,9 @@ type ListSortMenuProps<Sort extends string> = {
 };
 
 /**
- * Sort field and direction. Inline on desktop; on phones the same controls
- * open from a compact button next to the search, as in the reference.
+ * Sort field and direction, for phones only: they open from a compact button
+ * next to the search. On desktop the table headings sort, so the menu is
+ * hidden by CSS.
  */
 export function ListSortMenu<Sort extends string>({
   itemsName,

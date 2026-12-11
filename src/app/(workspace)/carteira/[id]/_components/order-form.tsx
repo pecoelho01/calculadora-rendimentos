@@ -4,6 +4,7 @@ import { useState, type FormEventHandler } from "react";
 import { calculatePortfolio } from "@/lib/portfolio/portfolio";
 import { validateOrder } from "@/lib/validation";
 import type { Currency, Order } from "@/lib/types";
+import { formatMoney } from "./format-values";
 import { OrderAssetFields } from "./order-asset-fields";
 
 export function OrderForm({
@@ -38,10 +39,7 @@ export function OrderForm({
   } catch {
     /* Incomplete or invalid input has no monetary preview. */
   }
-  const formattedTotal =
-    total === null
-      ? "—"
-      : total.toLocaleString("pt-PT", { style: "currency", currency });
+  const formattedTotal = formatMoney(total, currency);
 
   return (
     <form

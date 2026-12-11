@@ -1,3 +1,8 @@
+/* "· Compra" after the date only exists in the phone list. */
+.fidelity-transactions .transaction-mobile-operation {
+  display: none;
+}
+
 /* Positions and transactions: one semantic table each, shown as a table on
    desktop, as a list on phones and as a table again in the printed report. */
 @media screen {
@@ -5,22 +10,11 @@
     position: relative;
   }
 
-  /* Toolbar: filters, (periods), search and sort in reading order. On
-     desktop the sort disclosure is transparent: its button is hidden and
-     its content joins the toolbar row. */
+  /* Toolbar: filters, (periods), search and export in reading order. On
+     desktop the sortable column headings replace the sort menu, which is
+     only used on phones, where the headings are hidden. */
   :is(.fidelity-positions, .fidelity-transactions) .list-filter-menu {
-    display: contents;
-  }
-  :is(.fidelity-positions, .fidelity-transactions) .list-filter-menu > summary {
     display: none;
-  }
-  :is(.fidelity-positions, .fidelity-transactions)
-    .list-filter-menu::details-content {
-    display: contents;
-    content-visibility: visible;
-  }
-  :is(.fidelity-positions, .fidelity-transactions) .list-filter-content {
-    display: contents;
   }
   :is(.fidelity-positions, .fidelity-transactions)
     :is(.positions-toolbar, .transactions-toolbar) {
@@ -118,9 +112,11 @@
     color: var(--muted);
     font-size: 11px;
   }
-  /* The footer of the positions panel shows the open and closed counts, so
-     the live status line is kept for screen readers and the report only. */
-  .fidelity-positions .position-context {
+  /* The filter chips already show the counts, so the live status line
+     ("4 de 4 transações · Todas") is kept for screen readers and the report
+     only, at every width. */
+  :is(.fidelity-positions, .fidelity-transactions)
+    :is(.position-context, .transaction-context) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -254,8 +250,7 @@
   }
   .fidelity-positions
     :is(.position-mobile-label, .position-mobile-units, .position-value-issue),
-  .fidelity-transactions .transaction-mobile-label,
-  .fidelity-transactions .transaction-mobile-description {
+  .fidelity-transactions .transaction-mobile-label {
     display: none;
   }
   .fidelity-positions .position-quote small.quote-issue {
@@ -405,9 +400,6 @@
   .holdings .table-footer {
     flex-wrap: wrap;
     gap: 6px 16px;
-  }
-  .table-footer-summary {
-    color: var(--text-secondary);
   }
   @media (min-width: 801px) and (max-width: 1200px) {
     :is(.fidelity-positions, .fidelity-transactions) table td,
@@ -714,28 +706,32 @@
     overflow-wrap: anywhere;
   }
 
-  /* Transactions: ticker with "Compra · 2 × 228,40 €", total, then date
-     and gain. The gain's kind is explained in the footer note. */
+  /* Transactions: ticker and total, then "14 jun. 2024 · Compra" and the
+     gain. Quantity and unit price are in the details panel. */
+  .fidelity-transactions .transactions-table tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
   .fidelity-transactions .transactions-table .transaction-asset {
     display: contents;
   }
   .fidelity-transactions .transaction-identity {
     grid-column: 1;
-    grid-row: 1 / span 2;
+    grid-row: 1;
     min-width: 0;
   }
-  .fidelity-transactions .transaction-identity strong {
-    font-size: 14px;
+  .fidelity-transactions .transaction-identity > div {
+    min-width: 0;
   }
+  .fidelity-transactions .transaction-identity .asset-monogram,
   .fidelity-transactions .transaction-identity .transaction-name {
     display: none;
   }
-  .fidelity-transactions .transaction-mobile-description {
+  .fidelity-transactions .transaction-identity strong {
     display: block;
-    margin-top: 2px;
-    color: var(--muted);
-    font-size: 11px;
-    overflow-wrap: anywhere;
+    overflow: hidden;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .fidelity-transactions
     .transactions-table
@@ -743,7 +739,7 @@
     display: none;
   }
   .fidelity-transactions .transactions-table .transaction-total {
-    grid-column: 2 / -1;
+    grid-column: 2;
     grid-row: 1;
     text-align: right;
   }
@@ -751,12 +747,25 @@
     font-size: 13px;
   }
   .fidelity-transactions .transactions-table .transaction-date {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 2;
-    text-align: right;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Inline, so "14 jun. 2024 · Venda" stays on one line. */
+  .fidelity-transactions .transaction-date time {
+    display: inline;
+    font-size: 12px;
+  }
+  .fidelity-transactions .transaction-mobile-operation {
+    display: inline;
   }
   .fidelity-transactions .transactions-table .transaction-gain {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 2;
     text-align: right;
   }
@@ -765,34 +774,6 @@
   }
   .fidelity-transactions .transaction-result-kind {
     display: none;
-  }
-  .fidelity-transactions .transaction-wide-values .transaction-identity {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-  .fidelity-transactions
-    .transactions-table
-    .transaction-wide-values
-    :is(.transaction-total, .transaction-date, .transaction-gain) {
-    grid-column: 1 / -1;
-  }
-  .fidelity-transactions
-    .transactions-table
-    .transaction-wide-values
-    .transaction-total {
-    grid-row: 2;
-  }
-  .fidelity-transactions
-    .transactions-table
-    .transaction-wide-values
-    .transaction-date {
-    grid-row: 3;
-  }
-  .fidelity-transactions
-    .transactions-table
-    .transaction-wide-values
-    .transaction-gain {
-    grid-row: 4;
   }
 
   /* Details: the summary covers the row's main lines and the panel opens
@@ -820,9 +801,7 @@
     border-radius: 12px;
     cursor: pointer;
   }
-  :is(.position-wide-values, .transaction-wide-values)
-    :is(.position-details, .transaction-details)
-    > summary {
+  .position-wide-values .position-details > summary {
     grid-row: 1 / span 4;
   }
   :is(.fidelity-positions, .fidelity-transactions)
@@ -856,7 +835,7 @@
     box-shadow: none;
     font-size: 12px;
   }
-  :is(.position-wide-values, .transaction-wide-values) .list-detail-panel {
+  .position-wide-values .list-detail-panel {
     grid-row: 5;
   }
   .fidelity-positions .position-details .list-detail-panel {
@@ -903,7 +882,6 @@
   .fidelity-transactions .transactions-table th:last-child {
     width: 26%;
   }
-  .fidelity-transactions .transaction-mobile-description,
   .fidelity-transactions .asset-monogram,
   .fidelity-positions .position-value-issue {
     display: none;

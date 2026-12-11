@@ -47,7 +47,6 @@ export function WorkspaceSidebar() {
 
   return (
     <>
-      <span className="workspace-label">ESPAÇO PESSOAL</span>
       <nav aria-label="Navegação principal">
         {sidebarNavigation.map((item) => {
           const isActive = view === item.view;

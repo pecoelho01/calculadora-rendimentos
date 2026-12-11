@@ -34,7 +34,7 @@ export function PortfolioAllocationCard() {
             aria-pressed={allocationView === "assets"}
             onClick={() => setAllocationView("assets")}
           >
-            ETFs
+            Ativos
           </button>
           <button
             aria-pressed={allocationView === "geography"}

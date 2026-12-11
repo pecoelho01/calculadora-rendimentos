@@ -37,12 +37,14 @@ function OverviewMetrics() {
     <div className="metrics">
       <PortfolioMetric
         label="Valor da carteira"
+        icon="wallet"
         value={formatMoney(summary.value, currency)}
         featured
-        detail="Valor de mercado das posições abertas"
+        detail="Posições abertas, a preços de mercado"
       />
       <PortfolioMetric
         label="Rentabilidade total"
+        icon="trend"
         value={formatPercent(summary.roi)}
         trend={summary.gain}
         highlight={{
@@ -53,14 +55,14 @@ function OverviewMetrics() {
       />
       <PortfolioMetric
         label="Ganho realizado"
+        icon="check"
         value={formatSignedMoney(summary.realized, currency)}
-        detail="Em unidades vendidas"
         trend={summary.realized}
       />
       <PortfolioMetric
         label="Compras acumuladas"
+        icon="cart"
         value={formatMoney(summary.invested, currency)}
-        detail="Valor de todas as compras"
       />
     </div>
   );

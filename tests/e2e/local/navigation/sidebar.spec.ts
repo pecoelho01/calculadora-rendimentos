@@ -22,7 +22,10 @@ test("recolher navegação mantém atalhos no desktop e devolve foco no telemóv
   const drawer = page.locator("#workspace-drawer");
   if (mobile) {
     await expect(sidebar).toBeHidden();
-    await expect(page.locator(".mobile-workspace-title")).toContainText(
+    await expect(page.locator(".mobile-workspace-title")).toHaveText(
+      "rendimentos.",
+    );
+    await expect(page.locator(".portfolio-selection-label")).toContainText(
       "A minha carteira",
     );
     await openSidebar(page);

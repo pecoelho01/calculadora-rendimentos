@@ -14,7 +14,13 @@ import {
 } from "@/components/sortable-table/use-table-sort";
 import { SortableColumnHeading } from "@/components/sortable-table/sortable-column-heading";
 import { usePositionsPeriodPreference } from "@/components/positions-period/use-positions-period-preference";
-import { formatAssetMonogram } from "./format-values";
+import {
+  formatAssetMonogram,
+  formatMoney,
+  formatQuantity,
+  formatSignedMoney,
+  formatSignedPercent,
+} from "./format-values";
 import { closeDetailsOnEscape, ListSearch, ListSortMenu } from "./list-toolbar";
 
 type Filter = "open" | "closed" | "all";
@@ -63,23 +69,6 @@ function positionQuoteStatus(
   return `Atualizado às ${time}`;
 }
 
-function money(currency: Currency, value: number | null, signed = false) {
-  return value === null
-    ? "—"
-    : value.toLocaleString("pt-PT", {
-        style: "currency",
-        currency,
-        maximumFractionDigits: 2,
-        signDisplay: signed ? "exceptZero" : "auto",
-      });
-}
-const percent = (value: number | null) =>
-  value === null
-    ? "—"
-    : `${value.toLocaleString("pt-PT", { maximumFractionDigits: 2, signDisplay: "exceptZero" })}%`;
-const quantity = (value: number) =>
-  value.toLocaleString("pt-PT", { maximumFractionDigits: 8 });
-
 function PositionDetails({
   position,
   currency,
@@ -110,26 +99,26 @@ function PositionDetails({
         <div className="position-additional-detail">
           <dt>Quantidade</dt>
           <dd>
-            {quantity(position.shares)}{" "}
+            {formatQuantity(position.shares)}{" "}
             {position.shares === 1 ? "unidade" : "unidades"}
           </dd>
         </div>
         <div className="position-additional-detail">
           <dt>Custo médio FIFO</dt>
-          <dd>{closed ? "—" : money(currency, position.average)}</dd>
+          <dd>{closed ? "—" : formatMoney(position.average, currency)}</dd>
         </div>
         <div className="position-additional-detail">
           <dt>Cotação</dt>
           <dd>
-            {money(currency, position.price)}
+            {formatMoney(position.price, currency)}
             <small>{quoteStatus}</small>
           </dd>
         </div>
         <div>
           <dt>Ganho realizado</dt>
           <dd className={gainClass(position.realized)}>
-            {money(currency, position.realized, true)}{" "}
-            <span>{percent(position.realizedPercent)}</span>
+            {formatSignedMoney(position.realized, currency)}{" "}
+            <span>{formatSignedPercent(position.realizedPercent)}</span>
           </dd>
         </div>
         <div>
@@ -139,6 +128,11 @@ function PositionDetails({
       </dl>
     </details>
   );
+}
+
+/** Text length ignoring the separators between digit groups. */
+function lengthWithoutGrouping(formatted: string): number {
+  return formatted.replace(/(?<=\d)\s(?=\d)/g, "").length;
 }
 
 function validQuoteDate(asOf: string | null | undefined) {
@@ -333,7 +327,9 @@ function PositionGainCell({
       className={`position-gain ${closed ? "position-gain-realized" : ""} ${gainClass(gain)}`}
     >
       <span className="position-mobile-label">{mobileLabel}</span>
-      <strong className="gain-percent">{percent(gainPercent)}</strong>
+      <strong className="gain-percent">
+        {formatSignedPercent(gainPercent)}
+      </strong>
       {showRealizedNote ? (
         <small className="position-period-note">Realizado</small>
       ) : null}
@@ -373,8 +369,8 @@ function PositionAssetCell({
           <small className="position-name">{position.name}</small>
           {closed ? null : (
             <small className="position-mobile-units">
-              {quantity(position.shares)} un. ·{" "}
-              {money(currency, position.price)}
+              {formatQuantity(position.shares)} un. ·{" "}
+              {formatMoney(position.price, currency)}
             </small>
           )}
         </div>
@@ -410,11 +406,13 @@ function PositionRow({
     timeZone: "Europe/Lisbon",
   });
   const quoteStatus = positionQuoteStatus(position, loading, validDate);
+  // Thresholds were chosen before thousands were always grouped; the
+  // separators are thin, so they are not counted.
   const hasWideValues =
     Math.max(
-      money(currency, position.value).length,
-      money(currency, gain, true).length,
-    ) > 18 || quantity(position.shares).length > 12;
+      lengthWithoutGrouping(formatMoney(position.value, currency)),
+      lengthWithoutGrouping(formatSignedMoney(gain, currency)),
+    ) > 18 || lengthWithoutGrouping(formatQuantity(position.shares)) > 12;
 
   return (
     <tr
@@ -426,24 +424,24 @@ function PositionRow({
       />
       <td className="position-holding">
         <span className="position-mobile-label">Unidades</span>
-        <strong>{quantity(position.shares)}</strong>
+        <strong>{formatQuantity(position.shares)}</strong>
       </td>
       <td className="position-quote">
-        <span title={quoteStatus}>{money(currency, position.price)}</span>
+        <span title={quoteStatus}>{formatMoney(position.price, currency)}</span>
         {position.issue ? (
           <small className="quote-issue">{position.issue}</small>
         ) : null}
       </td>
       <td className="position-value">
         <span className="position-mobile-label">Valor atual</span>
-        <strong>{money(currency, position.value)}</strong>
+        <strong>{formatMoney(position.value, currency)}</strong>
         {position.issue && !closed ? (
           <small className="position-value-issue">{position.issue}</small>
         ) : null}
       </td>
       <td className={`position-profit ${gainClass(gain)}`}>
         <span className="position-mobile-label">Ganho</span>
-        <strong>{money(currency, gain, true)}</strong>
+        <strong>{formatSignedMoney(gain, currency)}</strong>
       </td>
       <PositionGainCell
         closed={closed}

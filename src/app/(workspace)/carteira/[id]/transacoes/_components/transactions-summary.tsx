@@ -32,9 +32,10 @@ export function TransactionsSummary() {
         trend: summary.realized,
       }
     : undefined;
+  // Without sales the zero count says it all; no note is needed.
   const salesDetail = hasSales
     ? `· ${formatMoney(summary.received, currency)} recebidos`
-    : "Sem vendas registadas";
+    : undefined;
 
   // The sale count stays neutral; only the realized gain is coloured, so a
   // number of sales never reads as a loss.
@@ -45,16 +46,19 @@ export function TransactionsSummary() {
     >
       <PortfolioMetric
         label="Total de transações"
+        icon="list"
         value={String(orders.length)}
         detail={formatFirstOrderMonth(orders)}
       />
       <PortfolioMetric
         label="Compras"
+        icon="arrow-down-right"
         value={String(buyCount)}
         detail={`${formatMoney(summary.invested, currency)} investidos`}
       />
       <PortfolioMetric
         label="Vendas"
+        icon="arrow-up-right"
         value={String(sellCount)}
         highlight={realizedHighlight}
         detail={salesDetail}

@@ -5,9 +5,9 @@
    build adds the -webkit- prefix; writing both by hand made it keep only the
    prefixed copy, which Chromium ignores. */
 
-/* Figures read in DM Mono with aligned digits: table amounts, units and
-   dates, allocation shares and the methodology formulas. Headline metrics and
-   percentages stay in Inter, as in the reference. Applies to print too. */
+/* Figures keep aligned digits: table amounts, units, dates and allocation
+   shares use Inter with tabular numerals, like the headline metrics. Only
+   the methodology formulas stay in DM Mono, as code. Applies to print too. */
 .position-holding strong,
 .position-quote > span,
 .position-value strong,
@@ -19,11 +19,28 @@
 .transaction-total strong,
 .transaction-gain strong,
 .transaction-mobile-detail dd,
-.allocation-list strong,
+.allocation-list strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* Dates are plain text, not data columns. */
+.transaction-date time {
+  font-weight: 400;
+}
+
 .formula {
   font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-weight: 500;
+}
+
+/* Text kept for the report (currency, source, selected period) is hidden on
+   screen, where the selector, toolbar and controls already show it. */
+@media screen {
+  .print-only {
+    display: none !important;
+  }
 }
 
 @media screen {
@@ -33,12 +50,23 @@
     letter-spacing: -0.025em;
   }
 
+  /* Icon and label read as one unit at the left edge. */
   .metric-label {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 6px;
     color: var(--muted);
     font-size: 13px;
     font-weight: 500;
     letter-spacing: normal;
     text-transform: none;
+  }
+
+  .metric-label .icon {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
   }
 
   /* Portfolios: one line each (name, then currency on the right). */
@@ -472,15 +500,24 @@
 
   .donut-center.value-first {
     flex-direction: column-reverse;
+    container-type: inline-size;
   }
 
+  /* The font shrinks with the ring; see .donut-amount-part for wrapping. */
   .donut-center.value-first strong {
     max-width: 100%;
-    font-size: 17px;
+    font-size: clamp(12px, 11cqw, 17px);
     font-weight: 600;
     letter-spacing: -0.01em;
     line-height: 1.2;
-    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  /* Each part is unbreakable; the value may only wrap between the amount and
+     the currency. */
+  .donut-amount-part {
+    display: inline-block;
+    white-space: nowrap;
   }
 
   .donut-center small {
@@ -510,6 +547,30 @@
 
   .allocation-footer {
     justify-content: flex-start;
+  }
+
+  /* The card stretches to the height of the performance card. Centre the
+     ring and legend in the free space instead of leaving it under them;
+     "Ver posições" stays at the bottom. Content taller than the card still
+     scrolls. */
+  .allocation-content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .allocation-content > :not([hidden]) {
+    margin-block: auto;
+  }
+
+  /* Lists are as tall as their rows; a fixed minimum left a large empty
+     area under a few positions or transactions. */
+  .holdings-list {
+    min-height: 0;
+  }
+
+  /* The collapsed gain note sits inside the panel's own padding. */
+  .holdings .chart-methodology {
+    margin: 0;
   }
 
   /* Overview positions: "Posições" with an "N abertas" badge. The quote and
@@ -560,7 +621,7 @@
 @media screen {
   /* Headline values in Inter use proportional figures: with tabular figures
      Inter gives the minus sign a digit-wide advance, which read as
-     "- 340,00 €". Tables keep tabular DM Mono. */
+     "- 340,00 €". Tables keep tabular figures. */
   .metric > strong,
   .performance-current strong {
     font-variant-numeric: normal;
@@ -572,12 +633,46 @@
     flex-direction: row;
   }
 
+  /* Icon-only way back, kept at the heading's right edge. */
   .account-back {
     flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
   }
 
   .account-save-status {
     margin-bottom: 18px;
+  }
+
+  /* Cards flow in two balanced columns, whichever mode shows how many; a
+     card never splits between columns. */
+  .account-settings-grid {
+    display: block;
+    column-count: 2;
+    column-gap: 18px;
+  }
+
+  .account-settings-grid > .settings-card {
+    margin-bottom: 18px;
+    break-inside: avoid;
+  }
+
+  .storage-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .storage-card h2 .icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--link);
+  }
+
+  .storage-currency-note {
+    font-size: 12px;
   }
 
   /* Theme options as plain text segments, as in the reference. */
@@ -690,15 +785,10 @@
 
   .storage-usage-count {
     color: var(--ink);
-    font-family: var(--font-data);
     font-variant-numeric: tabular-nums;
   }
 
   .storage-account-actions {
-    margin-top: 18px;
-  }
-
-  .settings-backup-action {
     margin-top: 18px;
   }
 
@@ -929,6 +1019,12 @@
   }
 }
 
+@media screen and (max-width: 1100px) {
+  .account-settings-grid {
+    column-count: 1;
+  }
+}
+
 @container (max-width: 760px) {
   .charts-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1025,9 +1121,37 @@
     color: var(--ink);
   }
 
-  .mobile-workspace-title > span,
-  .mobile-workspace-title small {
+  .mobile-workspace-title > span {
     color: var(--muted);
+  }
+
+  /* Portfolio pages: only the brand, the selector below names the portfolio. */
+  .mobile-workspace-title.brand-only {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mobile-workspace-title.brand-only > .brand-mark {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--on-active);
+  }
+
+  .brand-only > .brand-mark .icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  .mobile-workspace-title.brand-only > .mobile-brand-name {
+    color: var(--ink);
+    font-size: 17px;
+    letter-spacing: -0.03em;
   }
 
   .portfolio-toolbar .data-actions > summary {
@@ -1127,9 +1251,16 @@
     display: none;
   }
 
+  /* Only the label and the note wrap anywhere; the main value keeps its
+     amount unbroken. */
+  :is(.metrics, .summary-strip) > .metric :is(.metric-label, small) {
+    overflow-wrap: anywhere;
+  }
+
   :is(.metrics, .summary-strip) > .metric {
-    flex: 0 0 236px;
-    width: 236px;
+    flex: 0 0 min(236px, calc(100vw - 72px));
+    width: min(236px, calc(100vw - 72px));
+    min-width: 0;
     min-height: 120px;
     display: flex;
     flex-direction: column;
@@ -1202,15 +1333,6 @@
 
 /* Definições, Notas, empty states and 404 on phones. */
 @media screen and (max-width: 800px) {
-  .settings-page .page-heading {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .account-back {
-    width: 100%;
-  }
-
   .account-session .account-actions,
   .account-session .account-actions .button {
     width: 100%;

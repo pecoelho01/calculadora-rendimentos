@@ -20,7 +20,6 @@ export function NoPortfoliosView() {
         <div className="page-heading">
           <div>
             <h1 aria-label="Visão Geral">Visão geral</h1>
-            <p>O essencial da tua carteira, apresentado com clareza.</p>
           </div>
           {/* Same actions as a portfolio page, unavailable until one exists. */}
           <div className="heading-actions no-print">

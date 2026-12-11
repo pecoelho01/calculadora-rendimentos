@@ -45,9 +45,11 @@ const performanceModeLabels: Record<PerformanceMode, string> = {
 /**
  * Names the measure shown. Only the portfolio mode is a time-weighted return
  * (TWR); the current positions mode is a simple return and never says TWR.
+ * On screen the selected mode and period are already visible in the controls,
+ * so the simple return only repeats them in the report.
  */
 function performanceSubtitle(mode: PerformanceMode, period: PerformancePeriod) {
-  if (mode === "open") return `Retorno simples · posições atuais · ${period}`;
+  if (mode === "open") return "Retorno simples";
   if (period === "1D") return "TWR · última observação · 1D";
 
   return `TWR · ${period}`;
@@ -337,6 +339,9 @@ export function PortfolioValueChart({
         </strong>
         <span className="performance-subtitle">
           {performanceSubtitle(mode, period)}
+          {mode === "open" ? (
+            <span className="print-only"> · posições atuais · {period}</span>
+          ) : null}
         </span>
         <small
           className={
