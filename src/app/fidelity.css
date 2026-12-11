@@ -29,10 +29,6 @@
   .portfolio-toolbar {
     margin-bottom: 18px;
   }
-  .portfolio-toolbar .refresh-prices {
-    min-height: 36px;
-    font-size: 11px;
-  }
   .portfolio-selector select {
     min-height: 36px;
     font-size: 11px;
@@ -334,8 +330,7 @@
   .holdings-list {
     min-height: 550px;
   }
-  .mobile-trade-action,
-  .data-actions-panel .mobile-menu-action {
+  .mobile-trade-action {
     display: none;
   }
   .account-storage {
@@ -588,9 +583,6 @@
   }
 }
 @media screen and (max-width: 800px) {
-  .data-actions-panel .mobile-menu-action {
-    display: flex;
-  }
   .portfolio-toolbar .data-actions-panel {
     left: auto;
     right: 0;
@@ -620,9 +612,6 @@
   }
   .portfolio-toolbar {
     margin-bottom: 20px;
-  }
-  .portfolio-toolbar .refresh-prices {
-    display: none;
   }
   .portfolio-selector {
     width: 100%;

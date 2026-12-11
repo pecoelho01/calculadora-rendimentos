@@ -109,8 +109,6 @@ test("exposição sem composição permanece sem classificação e moeda incompa
       },
     }),
   );
-  if ((page.viewportSize()?.width ?? 1440) <= 800)
-    await page.locator(".data-actions summary").click();
   await page
     .getByRole("button", { name: "Atualizar preços", exact: true })
     .click();

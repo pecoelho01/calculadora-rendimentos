@@ -106,7 +106,6 @@ function OpenPortfolio({
           dataMenu={
             <PortfolioDataMenu
               portfolio={portfolio}
-              loadingPrices={valuation.loading}
               onRemovePortfolio={onRemovePortfolio}
               onRestoreBackup={files.chooseBackupFile}
             />

@@ -164,17 +164,73 @@
     font-weight: 600;
   }
 
+  /* Round glass icon button that matches the "•••" data menu trigger. */
   .portfolio-toolbar .refresh-prices {
-    min-height: 40px;
-    font-size: 13px;
-    font-weight: 500;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    min-height: 0;
+    padding: 0;
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+    background: var(--glass-bg-strong);
+    box-shadow: inset 1px 1px 0 var(--glass-highlight);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .portfolio-toolbar .refresh-prices:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ink) 8%, var(--glass-bg-strong));
+  }
+
+  .portfolio-toolbar .refresh-prices[aria-busy="true"] {
+    cursor: wait;
+  }
+
+  .portfolio-toolbar .refresh-prices:disabled:not([aria-busy="true"]) {
+    cursor: default;
+  }
+
+  .portfolio-toolbar .refresh-prices:disabled {
+    opacity: 0.5;
+  }
+
+  .refresh-prices .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .refresh-prices[aria-busy="true"] .icon {
+    animation: refresh-spin 0.9s linear infinite;
+  }
+
+  @keyframes refresh-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .refresh-prices[aria-busy="true"] .icon {
+      animation: none;
+    }
   }
 
   /* --muted on the light page background is just under AA, so the light
      theme uses the darker secondary text. */
   .market-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: light-dark(var(--text-secondary), var(--muted));
     font-size: 12px;
+  }
+
+  .market-source .icon {
+    width: 14px;
+    height: 14px;
   }
 
   .portfolio-toolbar > .data-actions {
@@ -283,10 +339,6 @@
 
   .button.primary:hover {
     background: light-dark(#07604a, var(--link));
-  }
-
-  .refresh-prices {
-    color: var(--link);
   }
 
   /* Segmented controls: a subtle capsule with the active option raised in
@@ -937,8 +989,33 @@
     margin: 0;
   }
 
-  .portfolio-toolbar .market-source {
+  /* Only the clock stays on phones, so the row keeps selector and refresh;
+     the title and the hidden text still name the source and its delay. */
+  .market-source-name {
     display: none;
+  }
+
+  .market-source {
+    flex-shrink: 0;
+  }
+
+  /* The refresh button stays on the selector's row; the selector takes the
+     remaining width. */
+  .portfolio-toolbar {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .portfolio-toolbar > .portfolio-context {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .portfolio-toolbar .refresh-prices {
+    width: 44px;
+    height: 44px;
   }
 
   .mobile-workspace-bar > .icon-button {

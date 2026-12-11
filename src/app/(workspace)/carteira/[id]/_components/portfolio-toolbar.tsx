@@ -73,16 +73,23 @@ export function PortfolioToolbar({
         </span>
       </div>
       <button
-        className="text-button refresh-prices no-print"
+        type="button"
+        className="refresh-prices no-print"
         aria-label={refreshLabel}
+        title={refreshLabel}
+        aria-busy={loadingPrices}
         disabled={loadingPrices || !portfolio.orders.length}
         onClick={requestRefresh}
       >
         <Icon name="refresh" />
-        <span className="refresh-label">{refreshLabel}</span>
       </button>
-      <span className="market-source no-print">
-        Yahoo Finance · cotações sujeitas a atraso
+      <span
+        className="market-source no-print"
+        title="Cotações do Yahoo Finance, sujeitas a atraso"
+      >
+        <Icon name="clock" />
+        <span className="market-source-name">Yahoo Finance</span>
+        <span className="visually-hidden"> · cotações sujeitas a atraso</span>
       </span>
       {dataMenu}
     </div>

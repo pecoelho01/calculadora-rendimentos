@@ -68,25 +68,19 @@ test.beforeEach(async ({ page }) => {
 /**
  * Refreshes prices and waits until the refresh has finished, so that
  * assertions about geography requests made afterwards are not read too early.
- * On mobile the data menu closes after the action, so it is reopened to read
- * the button state.
+ * The refresh icon button is visible on desktop and on phones.
  */
 async function refreshPricesAndWait(page: Page) {
-  const isMobile = (page.viewportSize()?.width ?? 1440) <= 800;
-  const dataMenu = page.locator(".data-actions summary");
   const refreshButton = page.getByRole("button", {
     name: "Atualizar preços",
     exact: true,
   });
-  if (isMobile) await dataMenu.click();
   const marketResponse = page.waitForResponse((response) =>
     response.url().includes("/api/market?"),
   );
   await refreshButton.click();
   await marketResponse;
-  if (isMobile) await dataMenu.click();
   await expect(refreshButton).toBeEnabled();
-  if (isMobile) await dataMenu.click();
 }
 
 test("mostrar preços antes da geografia e reutilizar pedidos pendentes e resultados", async ({

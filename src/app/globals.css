@@ -1555,9 +1555,6 @@ ul.import-help {
     flex-wrap: wrap;
     gap: 5px;
   }
-  .portfolio-toolbar .text-button {
-    white-space: nowrap;
-  }
   .metrics {
     gap: 8px;
     margin-bottom: 18px;
@@ -3239,21 +3236,8 @@ ul.import-help {
     flex: 1;
     width: auto;
   }
-  .portfolio-toolbar .refresh-prices {
-    flex: 0 0 44px;
-    min-height: 44px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--surface);
-  }
-  .refresh-label {
-    display: none;
-  }
   .portfolio-selector {
     width: 100%;
-  }
-  .portfolio-toolbar > .text-button {
-    margin-left: auto;
   }
   .metrics {
     gap: 10px;
