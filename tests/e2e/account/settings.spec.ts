@@ -108,12 +108,10 @@ test("preservar tema entre entrada, conta, modo local e saída", async ({
   };
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Ativar tema escuro", exact: true })
-    .click();
+  await page.getByRole("radio", { name: "Escuro", exact: true }).check();
   await expect(page.locator(".entry-card .entry-option").first()).toHaveCSS(
     "background-color",
-    "rgb(19, 32, 45)",
+    "rgb(20, 25, 32)",
   );
   await assertNoOverflow(page);
   await page.screenshot({
@@ -135,7 +133,7 @@ test("preservar tema entre entrada, conta, modo local e saída", async ({
     path: testInfo.outputPath("conta-tema-claro.png"),
     fullPage: true,
   });
-  await accountAction(page, "Usar modo local");
+  await accountAction(page, "Modo local");
   await expect(page.locator(".local-badge")).toContainText("Modo local");
   await openAccountSettings(page);
   await expect(
@@ -148,9 +146,7 @@ test("preservar tema entre entrada, conta, modo local e saída", async ({
       exact: true,
     }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Ativar tema claro", exact: true })
-    .click();
+  await page.getByRole("radio", { name: "Claro", exact: true }).check();
   await expect(page.locator(".entry-card .entry-option").first()).toHaveCSS(
     "background-color",
     "rgb(255, 255, 255)",
@@ -234,17 +230,19 @@ test("definições mantêm acesso à conta e bloqueiam carteiras locais corrompi
   await openAccountSettings(page);
   await page
     .locator(".account-actions")
-    .getByRole("button", { name: "Usar modo local", exact: true })
+    .getByRole("button", { name: "Modo local", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Definições da conta", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("ana@example.test", { exact: true }),
+    page.getByRole("main").getByText("ana@example.test", { exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "Recupera os dados",
   );
+  // Unreadable storage has unknown counts: never report it as empty.
+  await expect(page.locator(".storage-usage-count")).toHaveText("Indisponível");
   await assertNoOverflow(page);
   await openSidebar(page);
   await expect(

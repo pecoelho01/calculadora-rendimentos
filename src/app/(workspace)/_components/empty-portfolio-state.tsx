@@ -9,32 +9,53 @@ type EmptyPortfolioStateProps = {
   emptyItems: "positions" | "transactions";
 };
 
+function emptyStateContent(
+  hasPortfolio: boolean,
+  emptyItems: EmptyPortfolioStateProps["emptyItems"],
+) {
+  if (!hasPortfolio) {
+    return {
+      title: "Cria a tua primeira carteira",
+      description:
+        "Regista compras e vendas, ou importa o histórico a partir de um ficheiro CSV. Os cálculos de rentabilidade aparecem aqui.",
+      primaryLabel: "Criar carteira",
+    };
+  }
+
+  return {
+    title:
+      emptyItems === "positions"
+        ? "Ainda não tens posições"
+        : "Ainda não tens transações",
+    description: "Adiciona a primeira transação ou importa um CSV.",
+    primaryLabel: "Adicionar transação",
+  };
+}
+
 export function EmptyPortfolioState({
   hasPortfolio,
   emptyItems,
 }: EmptyPortfolioStateProps) {
   const { openModal, loadDemo } = usePortfoliosContext();
-  const title =
-    emptyItems === "positions"
-      ? "Ainda não tens posições"
-      : "Ainda não tens transações";
-  const description = hasPortfolio
-    ? "Adiciona a primeira transação ou importa um CSV."
-    : "Cria a primeira carteira para registar transações.";
-  const primaryLabel = hasPortfolio ? "Adicionar transação" : "Criar carteira";
+  const { title, description, primaryLabel } = emptyStateContent(
+    hasPortfolio,
+    emptyItems,
+  );
+  // Without a portfolio the state is the page's main section, right under h1.
+  const Heading = hasPortfolio ? "h3" : "h2";
 
   function startFirstStep() {
     openModal(hasPortfolio ? "order" : "portfolio");
   }
 
   return (
-    <div className="empty-state">
+    <div className={`empty-state ${hasPortfolio ? "" : "first-portfolio"}`}>
       <div className="empty-illustration">
-        <Icon name="positions" />
+        <Icon name={hasPortfolio ? "positions" : "wallet"} />
       </div>
-      <h3>{title}</h3>
+      <Heading>{title}</Heading>
       <p>{description}</p>
-      <div>
+      <div className="empty-state-actions">
         <button
           className="button primary no-print"
           onClick={startFirstStep}
@@ -42,10 +63,10 @@ export function EmptyPortfolioState({
           <Icon name="plus" /> {primaryLabel}
         </button>
         <button
-          className="text-button no-print"
+          className="button secondary no-print"
           onClick={() => void loadDemo()}
         >
-          Explorar uma carteira de exemplo <Icon name="external" />
+          Criar carteira de exemplo
         </button>
       </div>
       <a

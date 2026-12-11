@@ -80,8 +80,6 @@ test("a raiz regressa à última carteira aberta", async ({ page }) => {
 
 test("preserva q ao recarregar a pesquisa", async ({ page }) => {
   await page.goto("/carteira/route-first/posicoes");
-  if ((page.viewportSize()?.width ?? 1440) <= 800)
-    await page.getByLabel("Filtrar posições", { exact: true }).click();
   await page.getByLabel("Pesquisar ativo", { exact: true }).fill("SXR8");
   await expect(page).toHaveURL(/\?q=SXR8$/);
   await page.reload();
