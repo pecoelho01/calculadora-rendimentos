@@ -108,7 +108,7 @@
   }
   /* The metric switch drops under the title when the card is narrow. */
   .performance .panel-heading {
-    padding: 21px 22px 10px;
+    padding: 21px 22px 14px;
     flex-wrap: wrap;
   }
   .performance .panel-heading h2 {
@@ -116,7 +116,7 @@
   }
   .performance-current {
     display: block;
-    padding: 0 22px;
+    padding: 0 22px 14px;
     margin-bottom: 0;
   }
   /* The explanation is read by screen readers and printed; on screen the
@@ -149,12 +149,13 @@
   .performance .chart-date {
     font-size: 10px;
   }
-  /* The periods sit between the headline value and the chart. */
+  /* The periods sit between the headline value and the chart. The space
+     above them is the headline value's padding-bottom, at every width. */
   .performance-controls {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin: 12px 22px 4px;
+    margin: 0 22px 4px;
   }
   /* Capsule, borders and the active state of the segmented controls come
      from liquid-glass.css. */
@@ -648,7 +649,7 @@
     padding-bottom: 12px;
   }
   .performance .panel-heading {
-    padding: 16px 16px 12px;
+    padding: 16px 16px 16px;
   }
   .performance .panel-heading h2 {
     font-size: 14px;
