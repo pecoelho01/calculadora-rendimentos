@@ -4,7 +4,6 @@ import {
   mockMarketAndGeography,
   navigateTo,
   openLocal,
-  waitForOpenPortfolio,
 } from "../../../helpers/dashboard/dashboard-helpers";
 
 test.beforeEach(async ({ page }) => {
@@ -15,7 +14,6 @@ test("barra inferior permite navegar e mantém o conteúdo acessível no telemó
   page,
 }, testInfo) => {
   await openLocal(page);
-  await waitForOpenPortfolio(page);
   const navigation = page.locator(".mobile-navigation");
   if (testInfo.project.name === "desktop") {
     await expect(navigation).toBeHidden();

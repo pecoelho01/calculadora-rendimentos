@@ -1,4 +1,4 @@
-import { expect, type Page, type TestInfo } from "@playwright/test";
+import { type Page, type TestInfo } from "@playwright/test";
 import { confirmCsvReview } from "../csv-helpers";
 
 export const assets = {
@@ -36,14 +36,6 @@ export async function openLocal(page: Page) {
   await page
     .getByRole("button", { name: "Continuar sem sessão", exact: true })
     .click();
-}
-
-/**
- * /carteira redirects to the open portfolio. Acting before that finishes
- * lets the redirect override a navigation started by the test.
- */
-export async function waitForOpenPortfolio(page: Page) {
-  await expect(page).toHaveURL(/\/carteira\/[^/?]+\/geral/);
 }
 
 export function positionPeriodGroup(page: Page) {

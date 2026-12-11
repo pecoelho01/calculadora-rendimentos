@@ -6,7 +6,6 @@ import {
   mockMarketAndGeography,
   navigateTo,
   openLocal,
-  waitForOpenPortfolio,
 } from "../../../helpers/dashboard/dashboard-helpers";
 
 test.beforeEach(async ({ page }) => {
@@ -78,7 +77,6 @@ test("mostrar o resumo apenas na visão geral", async ({ page }) => {
 
 test("distinguir carteira vazia de posições fechadas", async ({ page }) => {
   await openLocal(page);
-  await waitForOpenPortfolio(page);
   if ((page.viewportSize()?.width ?? 1440) > 800) {
     await page.setViewportSize({ width: 1280, height: 800 });
     const allocationContent = page.locator(".allocation-content");
