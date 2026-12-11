@@ -23,7 +23,6 @@ export function NewOrderDialog({ portfolio }: { portfolio: Portfolio }) {
   return (
     <Dialog
       title="Nova transação"
-      eyebrow="INVESTIMENTOS"
       className="trade-dialog"
       onClose={closeModal}
     >

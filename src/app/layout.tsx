@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { DM_Mono, Inter } from "next/font/google";
 import { headers } from "next/headers";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { themeScript } from "@/lib/theme";
@@ -6,6 +7,23 @@ import { ApplySavedTheme } from "@/components/theme/apply-saved-theme";
 import "./globals.css";
 import "./fidelity.css";
 import "./(workspace)/portfolio-lists.css";
+import "./liquid-glass.css";
+
+// Self-hosted at build time; globals.css maps these to --font and --font-data.
+const interFont = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+});
+
+// DM Mono is not a variable font, so only the weights in use are loaded.
+const dataFont = DM_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  variable: "--font-dm-mono",
+});
+
 export const viewport: Viewport = {
   viewportFit: "cover",
 };
@@ -24,6 +42,7 @@ export default async function RootLayout({
   return (
     <html
       lang="pt-PT"
+      className={`${interFont.variable} ${dataFont.variable}`}
       suppressHydrationWarning
     >
       <head>

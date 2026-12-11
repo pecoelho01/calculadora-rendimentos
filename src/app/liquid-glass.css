@@ -1,0 +1,1307 @@
+/* Liquid Glass redesign: content stays opaque; only navigation and controls
+   use the glass material. The sidebar's glass panel lives with the other
+   sidebar rules in globals.css. Blur always goes through --glass-blur so the
+   fallbacks at the end of this file can switch it off in one place. The
+   build adds the -webkit- prefix; writing both by hand made it keep only the
+   prefixed copy, which Chromium ignores. */
+
+/* Figures read in DM Mono with aligned digits: table amounts, units and
+   dates, allocation shares and the methodology formulas. Headline metrics and
+   percentages stay in Inter, as in the reference. Applies to print too. */
+.position-holding strong,
+.position-quote > span,
+.position-value strong,
+.position-profit strong,
+.position-details dd,
+.transaction-date time,
+.transaction-units span,
+.transaction-price,
+.transaction-total strong,
+.transaction-gain strong,
+.transaction-mobile-detail dd,
+.allocation-list strong,
+.formula {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+@media screen {
+  .page-heading h1 {
+    font-size: 36px;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+  }
+
+  .metric-label {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  /* Portfolios: one line each (name, then currency on the right). */
+  .portfolio-row .portfolio-link {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 10px;
+    border-radius: 12px;
+  }
+
+  .portfolio-row .portfolio-identity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .portfolio-row .portfolio-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .portfolio-row .portfolio-identity small {
+    flex-shrink: 0;
+    font-size: 11px;
+  }
+
+  .portfolio-row.selected {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    border-radius: 12px;
+  }
+
+  .portfolio-row.selected .portfolio-link {
+    color: var(--ink);
+  }
+
+  .portfolio-row.selected .portfolio-name {
+    font-weight: 600;
+  }
+
+  /* "Criar carteira" keeps its target size; the glass circle is drawn
+     behind the icon. */
+  .side-heading button {
+    position: relative;
+    isolation: isolate;
+    border-radius: 50%;
+    color: var(--ink);
+  }
+
+  .side-heading button::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: -1;
+    width: 28px;
+    height: 28px;
+    translate: -50% -50%;
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+    background: var(--glass-bg-strong);
+    box-shadow: inset 1px 1px 0 var(--glass-highlight);
+  }
+
+  .side-heading button:hover {
+    background: transparent;
+    color: var(--accent);
+  }
+
+  .side-heading button .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .local-badge {
+    align-items: center;
+    gap: 10px;
+  }
+
+  .local-badge strong {
+    color: var(--ink);
+  }
+
+  .local-badge small {
+    margin-top: 1px;
+    color: var(--text-secondary);
+  }
+
+  /* Portfolio toolbar: selector capsule, refresh, source and the data menu
+     pushed to the right edge. */
+  .portfolio-toolbar {
+    justify-content: flex-start;
+    gap: 6px 16px;
+    margin-bottom: 18px;
+  }
+
+  .portfolio-selector {
+    min-height: 40px;
+    color: var(--ink);
+  }
+
+  .portfolio-selection-label {
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .portfolio-selection-label strong {
+    font-weight: 600;
+  }
+
+  .currency-badge {
+    padding: 1px 6px;
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .portfolio-toolbar .refresh-prices {
+    min-height: 40px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* --muted on the light page background is just under AA, so the light
+     theme uses the darker secondary text. */
+  .market-source {
+    color: light-dark(var(--text-secondary), var(--muted));
+    font-size: 12px;
+  }
+
+  .portfolio-toolbar > .data-actions {
+    margin-left: auto;
+  }
+
+  .portfolio-toolbar .data-actions > summary {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--ink);
+    font-size: 14px;
+  }
+
+  .content {
+    padding-top: 28px;
+  }
+
+  /* Opaque content surfaces. */
+  .panel,
+  .metric,
+  .settings-card,
+  .notes-index,
+  .notes-disclosure,
+  .holdings,
+  .allocation-card,
+  .performance {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 18px;
+    box-shadow: 0 1px 3px var(--surface-shadow-color);
+  }
+
+  .metric {
+    border-radius: 16px;
+  }
+
+  .performance .panel-heading,
+  .allocation-card .panel-heading {
+    border-color: var(--row-line);
+  }
+
+  /* Gains and losses are plain coloured text: the cell or wrapping span
+     carries .positive/.negative and the value inherits it. */
+  .gain-percent,
+  .position-gain > strong,
+  .transaction-gain strong {
+    background: transparent;
+    border: 0;
+  }
+
+  .data-actions-panel,
+  dialog:not(.workspace-drawer) {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 18px;
+    box-shadow: 0 18px 48px var(--dialog-shadow-color);
+    backdrop-filter: none;
+  }
+
+  /* Glass controls. */
+  .button,
+  .icon-button,
+  .portfolio-selector {
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    box-shadow:
+      inset 1px 1px 0 var(--glass-highlight),
+      0 8px 24px -8px var(--glass-shadow-color);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  .button,
+  .portfolio-selector {
+    border-radius: 999px;
+  }
+
+  .portfolio-selector {
+    padding-inline: 12px;
+  }
+
+  .button.secondary,
+  .icon-button {
+    color: var(--ink);
+  }
+
+  .button.secondary:hover,
+  .icon-button:hover {
+    background: var(--glass-bg-strong);
+  }
+
+  /* White on --accent (#0d896c) is only about 4.36:1 in the light theme, below
+     AA for the button label. Light mode therefore uses the darker --link
+     green (about 5.8:1 with white); dark mode keeps the light mint --accent
+     with dark text. */
+  .button.primary {
+    background: light-dark(var(--link), var(--accent));
+    border-color: var(--glass-border);
+    box-shadow: inset 1px 1px 0 var(--glass-highlight);
+    color: var(--on-active);
+  }
+
+  .button.primary:hover {
+    background: light-dark(#07604a, var(--link));
+  }
+
+  .refresh-prices {
+    color: var(--link);
+  }
+
+  /* Segmented controls: a subtle capsule with the active option raised in
+     strong glass. */
+  .segments,
+  .choice-segments,
+  .performance-modes,
+  .theme-selector,
+  .position-filters,
+  .transaction-filters {
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+    box-shadow: none;
+  }
+
+  :is(.segments, .performance-modes, .position-filters, .transaction-filters)
+    button {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--text-secondary);
+  }
+
+  .segments button[aria-pressed="true"],
+  .performance-modes button[aria-pressed="true"],
+  :is(.position-filters, .transaction-filters) button[aria-pressed="true"],
+  .choice-segments input:checked + span,
+  .theme-option[aria-checked="true"],
+  .mobile-navigation :is(button, a)[aria-current="page"] {
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    box-shadow:
+      inset 1px 1px 0 var(--glass-highlight),
+      0 2px 8px -4px var(--glass-shadow-color);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Overview, Posições and Transações ----------------------------------------
+     Metric cards: 13px label, 26px semibold value, 12px detail. Gains and
+     losses are plain green or red text, never pills. */
+  :is(.metrics, .summary-strip) .metric {
+    min-height: 0;
+    padding: 18px 20px;
+  }
+
+  :is(.metrics, .summary-strip) .metric > strong {
+    margin: 8px 0 6px;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  :is(.metrics, .summary-strip) .metric small {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .metric-highlight {
+    font-weight: 600;
+  }
+
+  /* Performance card: neutral title with the metric switch on the right,
+     then the headline value with the measure it names, the periods and the
+     chart. */
+  .performance .panel-heading {
+    align-items: center;
+    gap: 12px;
+  }
+
+  .performance .panel-heading h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .performance .performance-modes {
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+
+  .performance-current {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+  }
+
+  .performance-current strong {
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .performance-current .performance-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .performance-current .performance-estimate {
+    flex-basis: 100%;
+  }
+
+  .performance-controls .segments button {
+    min-width: 34px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .chart-methodology summary .icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .allocation-card > .panel-heading h2 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* Allocation: total value in the ring, ticker and name in the legend. */
+  .allocation-visual {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+
+  .donut-center.value-first {
+    flex-direction: column-reverse;
+  }
+
+  .donut-center.value-first strong {
+    max-width: 100%;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .donut-center small {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .allocation-slice-label {
+    flex: 1;
+    gap: 8px;
+  }
+
+  .allocation-list .allocation-slice-name {
+    flex-shrink: 0;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .allocation-slice-description {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .allocation-footer {
+    justify-content: flex-start;
+  }
+
+  /* Overview positions: "Posições" with an "N abertas" badge. The quote and
+     the details menu stay on the full Posições page and in print. */
+  .holdings:not(.holdings-list) > .panel-heading h2 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .holdings:not(.holdings-list) .count {
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--link);
+    font-size: 11px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+
+  .holdings:not(.holdings-list) .count::before {
+    content: none;
+  }
+
+  .list-compact
+    .positions-table
+    :is(th:nth-child(3), th:last-child, .position-quote, .position-actions) {
+    display: none;
+  }
+
+  /* The readout above the plot is the chart tooltip. */
+  .chart-readout.is-active {
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    box-shadow: inset 1px 1px 0 var(--glass-highlight);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  .mobile-trade-action {
+    box-shadow:
+      inset 1px 1px 0 var(--glass-highlight),
+      0 8px 24px -8px var(--glass-shadow-color);
+  }
+}
+
+/* Definições, Notas, empty states and 404 -------------------------------- */
+@media screen {
+  /* Headline values in Inter use proportional figures: with tabular figures
+     Inter gives the minus sign a digit-wide advance, which read as
+     "- 340,00 €". Tables keep tabular DM Mono. */
+  .metric > strong,
+  .performance-current strong {
+    font-variant-numeric: normal;
+  }
+
+  /* Page title with an action on the right (Definições). */
+  .settings-page .page-heading {
+    align-items: flex-start;
+    flex-direction: row;
+  }
+
+  .account-back {
+    flex-shrink: 0;
+  }
+
+  .account-save-status {
+    margin-bottom: 18px;
+  }
+
+  /* Theme options as plain text segments, as in the reference. */
+  .theme-selector {
+    width: fit-content;
+  }
+
+  .theme-option {
+    min-width: 0;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+
+  .theme-option + .theme-option {
+    border-left: 1px solid transparent;
+  }
+
+  .theme-option .icon {
+    display: none;
+  }
+
+  /* Period preferences keep the native select, drawn as a glass capsule. */
+  .chart-period-preference select {
+    min-height: 40px;
+    min-width: 120px;
+    padding: 8px 14px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--ink) 4%, transparent);
+    color: var(--ink);
+    font-size: 13px;
+  }
+
+  /* Signed-in account card: initials, email and the logout button. */
+  .account-session {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 14px;
+    margin-top: 18px;
+  }
+
+  .account-session .account-avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 15px;
+  }
+
+  .settings-card .account-email {
+    flex: 1 1 160px;
+    min-width: 0;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .settings-card > .account-feedback {
+    margin-top: 14px;
+  }
+
+  /* Storage: mode segments, the current mode and the usage counts. */
+  .storage-mode-switch {
+    margin-top: 18px;
+  }
+
+  .storage-mode-segments {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .storage-mode-segments button {
+    flex: 1;
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .settings-card .storage-mode-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--accent-border);
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  .storage-mode-notice .icon {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    color: var(--link);
+  }
+
+  .settings-card .storage-usage {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-top: 16px;
+  }
+
+  .storage-usage-count {
+    color: var(--ink);
+    font-family: var(--font-data);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .storage-account-actions {
+    margin-top: 18px;
+  }
+
+  .settings-backup-action {
+    margin-top: 18px;
+  }
+
+  .settings-card p + p {
+    margin-top: 10px;
+  }
+
+  /* Notes: numbered index on the left, numbered cards on the right. */
+  .notes-layout {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .notes-index {
+    position: sticky;
+    top: 24px;
+    padding: 18px 14px;
+  }
+
+  .notes-index strong {
+    display: block;
+    margin: 0 8px 10px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .notes-index nav {
+    display: grid;
+    gap: 2px;
+  }
+
+  .notes-index a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+
+  .notes-index a:hover {
+    background: var(--surface-hover);
+    color: var(--ink);
+  }
+
+  .notes-index a[aria-current="location"] {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .note-number {
+    flex-shrink: 0;
+    color: var(--muted);
+    font-family: var(--font-data);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .notes-index a[aria-current="location"] .note-number,
+  .notes-disclosure > summary .note-number {
+    color: var(--link);
+  }
+
+  .notes {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  /* First portfolio: a tall card with the wallet in a soft ring. */
+  .no-portfolios-panel {
+    display: grid;
+    place-items: center;
+    min-height: min(62vh, 620px);
+  }
+
+  .first-portfolio .empty-illustration {
+    width: 88px;
+    height: 88px;
+  }
+
+  .first-portfolio .empty-illustration .icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .first-portfolio h2 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .first-portfolio > p {
+    max-width: 440px;
+    line-height: 1.6;
+  }
+
+  .account-empty-notice > span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .account-empty-notice > span .icon {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+  }
+}
+
+/* 404: a centred card on the page background. It renders outside the
+   workspace, so its rules live here and not in the session styles. */
+.not-found-page {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 24px 16px;
+  background: var(--bg);
+}
+
+.not-found-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(504px, 100%);
+  padding: 48px 40px;
+  border: 1px solid var(--surface-border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 1px 3px var(--surface-shadow-color);
+  text-align: center;
+}
+
+.not-found-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.not-found-brand > .icon {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--on-active);
+}
+
+.not-found-code {
+  margin-top: 18px;
+  font-size: 112px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.not-found-card h1 {
+  margin-top: 24px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.not-found-description {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.not-found-actions .button {
+  min-height: 44px;
+}
+
+@media print {
+  .not-found-actions {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 801px) {
+  .workspace-drawer {
+    inset: 16px auto 16px 16px;
+    width: var(--sidebar-width);
+    height: calc(100dvh - 32px);
+    margin: 0;
+  }
+
+  /* Fill the drawer so the collapsed rail follows its narrower width. */
+  .workspace-drawer > .sidebar {
+    width: 100%;
+    margin: 0;
+  }
+
+  .performance-modes {
+    width: fit-content;
+  }
+
+  .performance svg:not(.icon) {
+    height: 152px;
+  }
+
+  /* The sidebar can be widened to 420px, so the space left for the charts
+     depends on the content width, not the viewport. Only on desktop: size
+     containment would make .content the containing block of the fixed
+     mobile controls. */
+  .content {
+    container-type: inline-size;
+  }
+}
+
+@container (max-width: 760px) {
+  .charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .allocation-card {
+    contain: none;
+  }
+}
+
+/* Small screens use a floating capsule and a horizontally snapping metric rail. */
+@media screen and (max-width: 800px) {
+  .mobile-workspace-bar {
+    position: sticky;
+    top: max(8px, env(safe-area-inset-top));
+    z-index: 8;
+    width: calc(100% - 32px);
+    min-height: 56px;
+    margin: 8px 16px 0;
+    padding: 0 8px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: var(--glass-bg);
+    color: var(--ink);
+    box-shadow:
+      inset 1px 1px 0 var(--glass-highlight),
+      0 8px 24px -8px var(--glass-shadow-color);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  /* The drawer is a modal panel on small screens, so it is opaque like the
+     other dialogs (on desktop the same element is the glass sidebar). */
+  .workspace-drawer[open] .sidebar {
+    border: 1px solid var(--surface-border);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: 0 18px 48px var(--dialog-shadow-color);
+    backdrop-filter: none;
+  }
+
+  .workspace-drawer[open] :is(.side-heading, .sidebar-bottom) {
+    background: var(--surface);
+  }
+
+  /* The data menu sits inside the right end of the sticky capsule on every
+     portfolio page. The capsule always sticks at its natural offset, so the
+     menu is fixed to the same offset (6px inside it, vertically centred) and
+     the capsule leaves room for it. */
+  .app-shell:has(.portfolio-toolbar .data-actions) .mobile-workspace-bar {
+    padding-right: 58px;
+  }
+
+  .portfolio-toolbar > .data-actions {
+    position: fixed;
+    top: calc(max(8px, env(safe-area-inset-top)) + 6px);
+    right: 25px;
+    z-index: 9;
+    margin: 0;
+  }
+
+  .portfolio-toolbar .market-source {
+    display: none;
+  }
+
+  .mobile-workspace-bar > .icon-button {
+    border-color: var(--glass-border);
+    border-radius: 50%;
+    background: var(--glass-bg-strong);
+    color: var(--ink);
+  }
+
+  .mobile-workspace-title > span,
+  .mobile-workspace-title small {
+    color: var(--muted);
+  }
+
+  .portfolio-toolbar .data-actions > summary {
+    width: 44px;
+    height: 44px;
+    box-shadow: inset 1px 1px 0 var(--glass-highlight);
+  }
+
+  /* Room for the always-visible 44px rename button. */
+  .portfolio-row .portfolio-link {
+    min-height: 44px;
+    padding-right: 52px;
+  }
+
+  /* Slightly denser than --glass-bg so the labels stay legible over content. */
+  .mobile-navigation {
+    inset: auto 16px calc(10px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 5px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: light-dark(
+      rgba(255, 255, 255, 0.72),
+      rgba(255, 255, 255, 0.13)
+    );
+    box-shadow:
+      inset 1px 1px 0 var(--glass-highlight),
+      0 8px 24px -8px var(--glass-shadow-color);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  .mobile-navigation :is(button, a) {
+    min-height: 54px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+
+  .mobile-navigation :is(button, a)[aria-current="page"] {
+    color: var(--link);
+  }
+
+  .mobile-navigation .icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mobile-trade-action {
+    position: fixed;
+    right: 16px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 10;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-active);
+  }
+
+  /* 60px button + 16px margin + 10px gap. */
+  .app-shell:has(.mobile-trade-action) .mobile-navigation {
+    right: 86px;
+  }
+
+  .app-shell > .main-area {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .content {
+    padding: 20px 16px 24px;
+  }
+
+  .page-heading h1 {
+    font-size: 30px;
+    letter-spacing: -0.025em;
+  }
+
+  /* The rail runs to the right screen edge; it is its own scroll container,
+     so nothing else on the page needs clipping. The Posições and Transações
+     summaries use the same rail. */
+  .metrics,
+  .summary-strip {
+    display: flex;
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+  }
+
+  .metrics::-webkit-scrollbar,
+  .summary-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  :is(.metrics, .summary-strip) > .metric {
+    flex: 0 0 236px;
+    width: 236px;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 16px 18px;
+    scroll-snap-align: start;
+  }
+
+  .charts-grid {
+    gap: 16px;
+  }
+
+  /* Performance card on phones: the metric switch wraps under the title
+     with full-size touch targets, and the periods span the card. */
+  .performance .panel-heading {
+    flex-wrap: wrap;
+  }
+
+  .performance .performance-modes {
+    width: 100%;
+  }
+
+  .performance .performance-modes button {
+    flex: 1;
+  }
+
+  .performance-current strong {
+    font-size: 28px;
+  }
+
+  /* A little more room around the active pill, so the last option does not
+     look glued to the capsule's edge. */
+  .segments,
+  .position-filters,
+  .transaction-filters {
+    padding: 4px;
+  }
+
+  /* Content-sized periods keep "Máximo" inside its own pill instead of
+     overflowing an equal share of the row. */
+  .performance-controls .segments button {
+    flex: 1 1 auto;
+    min-width: max-content;
+    padding-inline: 4px;
+  }
+
+  /* Allocation: ring on the left, tickers and shares on the right. */
+  .allocation-visual {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .allocation-slice-description {
+    display: none;
+  }
+
+  .holdings {
+    padding: 0 16px 12px;
+  }
+
+  .holdings > .panel-heading {
+    padding: 18px 0 14px;
+  }
+
+  /* Only the screen-reader title is left in the full lists' heading. */
+  .holdings-list > .panel-heading {
+    padding: 0;
+  }
+}
+
+/* Definições, Notas, empty states and 404 on phones. */
+@media screen and (max-width: 800px) {
+  .settings-page .page-heading {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .account-back {
+    width: 100%;
+  }
+
+  .account-session .account-actions,
+  .account-session .account-actions .button {
+    width: 100%;
+  }
+
+  .storage-mode-segments button,
+  .theme-option,
+  .notes-index a {
+    min-height: 44px;
+  }
+
+  .theme-selector {
+    width: 100%;
+  }
+
+  .chart-period-preference select {
+    min-height: 44px;
+  }
+
+  /* The index becomes a row of chips that scrolls on its own. */
+  .notes-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .notes-index {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .notes-index strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .notes-index nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .notes-index nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .notes-index a {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .notes-index a .note-number {
+    display: none;
+  }
+
+  .notes-index a[aria-current="location"] {
+    background: var(--accent-soft);
+    color: var(--link);
+  }
+
+  .notes-disclosure {
+    padding-inline: 18px;
+  }
+
+  .notes-disclosure > summary {
+    font-size: 15px;
+  }
+
+  .no-portfolios-panel {
+    min-height: 0;
+  }
+
+  .first-portfolio h2 {
+    font-size: 22px;
+  }
+
+  .first-portfolio .empty-state-actions .button {
+    width: 100%;
+  }
+
+  .not-found-card {
+    padding: 36px 24px;
+  }
+
+  .not-found-code {
+    font-size: 96px;
+  }
+
+  .not-found-actions,
+  .not-found-actions .button {
+    width: 100%;
+  }
+}
+
+@media screen and (max-width: 400px) {
+  .content {
+    padding-inline: 14px;
+  }
+
+  .metrics,
+  .summary-strip {
+    width: calc(100vw - 14px);
+    max-width: calc(100vw - 14px);
+  }
+
+  .mobile-navigation {
+    left: 12px;
+    right: 12px;
+  }
+
+  .mobile-trade-action {
+    right: 12px;
+  }
+
+  /* 60px button + 12px margin + 10px gap. */
+  .app-shell:has(.mobile-trade-action) .mobile-navigation {
+    right: 82px;
+  }
+}
+
+/* Same palette without transparency when glass is unwanted or unsupported. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: light-dark(#ffffff, #1a2029);
+    --glass-bg-strong: light-dark(#ffffff, #1a2029);
+    --glass-blur: none;
+  }
+
+  .mobile-navigation {
+    background: var(--glass-bg);
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  :root {
+    --glass-bg: light-dark(#ffffff, #1a2029);
+    --glass-bg-strong: light-dark(#ffffff, #1a2029);
+    --glass-blur: none;
+  }
+
+  .mobile-navigation {
+    background: var(--glass-bg);
+  }
+}
+
+@media print {
+  .sidebar,
+  .mobile-navigation,
+  .mobile-workspace-bar,
+  .mobile-trade-action {
+    display: none !important;
+  }
+
+  .panel,
+  .metric,
+  .holdings {
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}

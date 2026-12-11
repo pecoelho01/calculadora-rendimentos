@@ -32,7 +32,6 @@ export function CsvImportDialog({
   return (
     <Dialog
       title="Importar CSV"
-      eyebrow="IMPORTAÇÃO DE DADOS"
       onClose={closeModal}
     >
       <div

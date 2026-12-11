@@ -25,6 +25,13 @@ const paths = {
   close: "M6 6l12 12 M18 6 6 18",
   chevron: "M6 9l6 6 6-6",
   file: "M14 2H4v20h16V8z M14 2v6h6 M8 13h8 M8 17h5",
+  user: "M20 21a8 8 0 0 0-16 0 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
+  filter: "M3 4h18l-7 8.5V19l-4 2v-8.5z",
+  sort: "M7 4v16 M3 16l4 4 4-4 M17 20V4 M13 8l4-4 4 4",
+  "arrow-left": "M19 12H5 M11 6l-6 6 6 6",
+  mail: "M3 5h18v14H3z M3 6l9 7 9-7",
+  lock: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4",
+  eye: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
 } as const;
 
 export type IconName = keyof typeof paths;
