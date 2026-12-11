@@ -6,13 +6,14 @@ import { usePortfolioView } from "../../_components/portfolio-view-context";
 import { TransactionsTable } from "./transactions-table";
 
 export function TransactionsHoldings() {
-  const { deleteOrder } = usePortfoliosContext();
-  const { portfolio, summary, search, clearSearch } = usePortfolioView();
+  const { deleteOrder, exportTransactionsCsv } = usePortfoliosContext();
+  const { portfolio, summary, search, setSearch, clearSearch } =
+    usePortfolioView();
 
   return (
     <HoldingsPanel
       title="Histórico de transações"
-      count={portfolio.orders.length}
+      countLabel={String(portfolio.orders.length)}
       emptyItems="transactions"
       footerNote={<GainCalculationNote />}
     >
@@ -22,7 +23,9 @@ export function TransactionsHoldings() {
         orderGains={summary.orderGains}
         currency={portfolio.currency}
         search={search}
+        onSearchChange={setSearch}
         onClearSearch={clearSearch}
+        onExport={() => exportTransactionsCsv(portfolio.orders)}
         onDelete={(orderId) => void deleteOrder(portfolio, orderId)}
       />
     </HoldingsPanel>

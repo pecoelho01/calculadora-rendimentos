@@ -8,7 +8,7 @@ import {
   openLocal,
   positionPeriodGroup,
 } from "../../../helpers/dashboard/dashboard-helpers";
-import { openListFilters } from "../../../helpers/dashboard/list-filters";
+import { openListSortMenu } from "../../../helpers/dashboard/list-filters";
 
 // "Hoje" fixo, no dia seguinte ao último fecho dos mocks (asOf em dashboard-helpers),
 // para que os períodos relativos (1M, 1A, …) não dependam da data da execução.
@@ -219,8 +219,6 @@ test("período da tabela é independente, aplica-se às posições abertas e ada
   });
   await oneYearPeriodButton.click();
   await expect(oneYearPeriodButton).toHaveAttribute("aria-pressed", "true");
-  if ((page.viewportSize()?.width ?? 1440) <= 800)
-    await page.locator(".list-filter-menu summary").click();
   await page.locator(".position-filters button").nth(2).click();
   await expect(page.locator(".position-closed .position-gain")).toContainText(
     "Realizado",
@@ -312,7 +310,7 @@ test("organizar posições por estado, valor e rentabilidade sem confundir zero 
   await expect(fx.locator(".position-quote")).toContainText(
     "Cotação em USD; carteira em EUR",
   );
-  await openListFilters(page, "posições");
+  await openListSortMenu(page, "posições");
   await page
     .getByRole("button", { name: "Ordenação descendente. Inverter ordem" })
     .click();
@@ -335,7 +333,6 @@ test("organizar posições por estado, valor e rentabilidade sem confundir zero 
     );
     await expect(rows.first()).toContainText("ZERO");
   }
-  await openListFilters(page, "posições");
   await page.getByRole("button", { name: "Fechadas 1", exact: true }).click();
   await expect(rows).toHaveCount(1);
   await expect(rows.first().locator(".position-profit")).toContainText(

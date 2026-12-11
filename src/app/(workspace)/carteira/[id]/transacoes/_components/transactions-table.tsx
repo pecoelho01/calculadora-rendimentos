@@ -1,9 +1,16 @@
-import { useState, type KeyboardEvent } from "react";
+import { useState } from "react";
 import type { OrderGain } from "@/lib/portfolio/portfolio";
 import type { Currency, Order } from "@/lib/types";
 import { Icon } from "@/components/icon";
 import { useTableSort } from "@/components/sortable-table/use-table-sort";
 import { SortableColumnHeading } from "@/components/sortable-table/sortable-column-heading";
+import type { SortDirection } from "@/components/sortable-table/use-table-sort";
+import { formatAssetMonogram } from "../../_components/format-values";
+import {
+  closeDetailsOnEscape,
+  ListSearch,
+  ListSortMenu,
+} from "../../_components/list-toolbar";
 
 type Filter = "all" | "buy" | "sell";
 type Sort = "date" | "asset" | "total";
@@ -16,14 +23,6 @@ const monthFormat = new Intl.DateTimeFormat("pt-PT", {
 });
 const quantity = (value: number) =>
   value.toLocaleString("pt-PT", { maximumFractionDigits: 8 });
-
-function closeDetailsOnEscape(event: KeyboardEvent<HTMLDetailsElement>) {
-  if (event.key !== "Escape") return;
-
-  event.preventDefault();
-  event.currentTarget.open = false;
-  event.currentTarget.querySelector("summary")?.focus();
-}
 
 function money(currency: Currency, value: number | null, signed = false) {
   return value === null
@@ -108,6 +107,16 @@ function TransactionDetails({
   );
 }
 
+/**
+ * Short note under the gain: sales show the realized FIFO gain; purchases
+ * show the total gain of their lot (realized plus unrealized).
+ */
+function gainKindLabel(order: Order, result: OrderGain) {
+  if (order.type === "sell") return "Realizado · FIFO";
+
+  return result.shares === 0 ? "Lote fechado · total" : "Lote · total";
+}
+
 function TransactionRow({
   order,
   total,
@@ -127,18 +136,14 @@ function TransactionRow({
   if (result.gain !== null && result.gain !== 0) {
     gainClass = result.gain > 0 ? "positive" : "negative";
   }
-  const remaining =
-    result.shares === 0
-      ? "Lote fechado"
-      : `${quantity(result.shares)} em carteira`;
   const date = new Date(`${order.date}T00:00:00Z`);
   const formattedDate = `${date.getUTCDate()} ${monthFormat.format(date)} ${date.getUTCFullYear()}`;
+  const operationName = order.type === "buy" ? "Compra" : "Venda";
+  // On phones each amount gets its own line when it would squeeze the asset.
+  const hasWideValues =
+    Math.max(formattedTotal.length, formattedGain.length) > 14;
   return (
-    <tr
-      className={
-        formattedTotal.length > 14 ? "transaction-wide-total" : undefined
-      }
-    >
+    <tr className={hasWideValues ? "transaction-wide-values" : undefined}>
       <td className="transaction-date">
         <time dateTime={order.date}>{formattedDate}</time>
       </td>
@@ -148,21 +153,20 @@ function TransactionRow({
             className="asset-monogram"
             aria-hidden="true"
           >
-            {order.ticker.charAt(0)}
+            {formatAssetMonogram(order.ticker)}
           </span>
           <div>
             <strong>{order.ticker}</strong>
             <small className="transaction-name">{order.name}</small>
             <small className="transaction-mobile-description">
-              {quantity(order.shares)} un. × {money(currency, order.pricebuy)}
+              {operationName} · {quantity(order.shares)} ×{" "}
+              {money(currency, order.pricebuy)}
             </small>
           </div>
         </div>
       </td>
       <td className="transaction-operation">
-        <span className={`order-badge ${order.type}`}>
-          {order.type === "buy" ? "Compra" : "Venda"}
-        </span>
+        <span className={`order-badge ${order.type}`}>{operationName}</span>
       </td>
       <td className="transaction-units">
         <span>{quantity(order.shares)}</span>
@@ -191,9 +195,7 @@ function TransactionRow({
           <span className="gain-percent">{percent(result.percent)}</span>
         </span>
         <small className="transaction-result-kind">
-          {order.type === "sell"
-            ? "Realizado"
-            : `Total da compra · ${remaining}`}
+          {gainKindLabel(order, result)}
         </small>
       </td>
       <td className="transaction-actions">
@@ -209,12 +211,86 @@ function TransactionRow({
   );
 }
 
+type TransactionsToolbarProps = {
+  filter: Filter;
+  counts: Record<Filter, number>;
+  onFilterChange: (filter: Filter) => void;
+  search: string;
+  onSearchChange: (search: string) => void;
+  sort: Sort;
+  onSortChange: (sort: Sort) => void;
+  direction: SortDirection;
+  onToggleDirection: () => void;
+  onExport: () => void;
+};
+
+/** Type filters, search, sort and a CSV export shortcut, in reading order. */
+function TransactionsToolbar({
+  filter,
+  counts,
+  onFilterChange,
+  search,
+  onSearchChange,
+  sort,
+  onSortChange,
+  direction,
+  onToggleDirection,
+  onExport,
+}: TransactionsToolbarProps) {
+  return (
+    <div className="transactions-toolbar no-print">
+      <div
+        className="transaction-filters"
+        role="group"
+        aria-label="Tipo de transação"
+      >
+        {(["all", "buy", "sell"] as const).map((key) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={filter === key}
+            onClick={() => onFilterChange(key)}
+          >
+            {filterNames[key]} <span>{counts[key]}</span>
+          </button>
+        ))}
+      </div>
+      <ListSearch
+        value={search}
+        onChange={onSearchChange}
+      />
+      <ListSortMenu
+        itemsName="transações"
+        classPrefix="transaction"
+        sortNames={sortNames}
+        sort={sort}
+        onSortChange={onSortChange}
+        direction={direction}
+        onToggleDirection={onToggleDirection}
+      />
+      {/* Shortcut to the same export as "Exportar transações CSV" in the
+          data menu, which keeps its entry. */}
+      <button
+        type="button"
+        className="button secondary transactions-export"
+        aria-label="Exportar transações CSV"
+        onClick={onExport}
+      >
+        <Icon name="download" />
+        <span className="transactions-export-label">Exportar</span>
+      </button>
+    </div>
+  );
+}
+
 export function TransactionsTable({
   orders,
   orderGains,
   currency,
   search,
+  onSearchChange,
   onClearSearch,
+  onExport,
   onDelete,
   compact = false,
 }: {
@@ -223,7 +299,9 @@ export function TransactionsTable({
   orderGains: Map<string, OrderGain>;
   currency: Currency;
   search: string;
+  onSearchChange: (search: string) => void;
   onClearSearch: () => void;
+  onExport: () => void;
   onDelete: (id: string) => void;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
@@ -285,85 +363,18 @@ export function TransactionsTable({
     <div
       className={`transactions-view fidelity-transactions ${compact ? "list-compact" : ""}`}
     >
-      <div className="transactions-toolbar no-print">
-        <div
-          className="transaction-filters"
-          role="group"
-          aria-label="Tipo de transação"
-        >
-          {(["all", "buy", "sell"] as const).map((key) => (
-            <button
-              key={key}
-              aria-pressed={filter === key}
-              onClick={() => setFilter(key)}
-            >
-              {filterNames[key]} <span>{counts[key]}</span>
-            </button>
-          ))}
-        </div>
-        <details
-          className="list-filter-menu"
-          onKeyDown={closeDetailsOnEscape}
-        >
-          <summary aria-label="Filtrar transações">
-            <svg
-              className="icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              aria-hidden="true"
-            >
-              <path d="M4 5h16l-6 7v7l-4-2v-5z" />
-            </svg>
-          </summary>
-          <div className="list-filter-content">
-            <div className="transaction-order">
-              <label>
-                <span>Ordenar por</span>
-                <select
-                  aria-label="Ordenar transações por"
-                  value={sort}
-                  onChange={(event) => selectSort(event.target.value as Sort)}
-                >
-                  {(["date", "asset", "total"] as const).map((key) => (
-                    <option
-                      key={key}
-                      value={key}
-                    >
-                      {sortNames[key]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                className="transaction-direction"
-                onClick={toggleDirection}
-                aria-label={`Ordenação ${direction === "asc" ? "ascendente" : "descendente"}. Inverter ordem`}
-              >
-                <span aria-hidden="true">
-                  {direction === "asc" ? "↑" : "↓"}
-                </span>
-              </button>
-            </div>
-          </div>
-        </details>
-      </div>
-      <p
-        className="transaction-context"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        {visibleOrders.length} de {counts[filter]}{" "}
-        {counts[filter] === 1 ? "transação" : "transações"} ·{" "}
-        {filterNames[filter]}
-        {search ? ` · Pesquisa: “${search}”` : ""}
-        <span className="transaction-print-order">
-          {" "}
-          · {sortNames[sort]} ·{" "}
-          {direction === "asc" ? "Ascendente" : "Descendente"}
-        </span>
-      </p>
+      <TransactionsToolbar
+        filter={filter}
+        counts={counts}
+        onFilterChange={setFilter}
+        search={search}
+        onSearchChange={onSearchChange}
+        sort={sort}
+        onSortChange={selectSort}
+        direction={direction}
+        onToggleDirection={toggleDirection}
+        onExport={onExport}
+      />
       {visibleOrders.length ? (
         <table
           className="transactions-table"
@@ -392,7 +403,7 @@ export function TransactionsTable({
                 sorting={sorting}
                 className="transaction-sort"
               />
-              <th scope="col">Resultado</th>
+              <th scope="col">Ganho</th>
               <th scope="col">
                 <span className="visually-hidden">Detalhes</span>
               </th>
@@ -432,6 +443,21 @@ export function TransactionsTable({
           )}
         </div>
       )}
+      <p
+        className="transaction-context"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {visibleOrders.length} de {counts[filter]}{" "}
+        {counts[filter] === 1 ? "transação" : "transações"} ·{" "}
+        {filterNames[filter]}
+        {search ? ` · Pesquisa: “${search}”` : ""}
+        <span className="transaction-print-order">
+          {" "}
+          · {sortNames[sort]} ·{" "}
+          {direction === "asc" ? "Ascendente" : "Descendente"}
+        </span>
+      </p>
     </div>
   );
 }

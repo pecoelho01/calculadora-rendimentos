@@ -12,7 +12,7 @@ import {
   navigateTo,
   openLocal,
 } from "../../../helpers/dashboard/dashboard-helpers";
-import { openListFilters } from "../../../helpers/dashboard/list-filters";
+import { openListSortMenu } from "../../../helpers/dashboard/list-filters";
 
 test.beforeEach(async ({ page }) => {
   await mockMarketAndGeography(page);
@@ -202,7 +202,7 @@ test("filtrar e ordenar transações, consultar detalhes e preservar a validaç�
   await page.getByRole("button", { name: "Compras 3", exact: true }).click();
   await expect(rows).toHaveCount(3);
   await expect(rows.first().locator(".transaction-gain")).toContainText(
-    "Total da compra",
+    "Lote · total",
   );
   const search = page.getByRole("textbox", { name: "Pesquisar ativo" });
   await search.fill("Alpha");
@@ -218,7 +218,7 @@ test("filtrar e ordenar transações, consultar detalhes e preservar a validaç�
     page.getByRole("button", { name: "Vendas 2", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Todas 5", exact: true }).click();
-  await openListFilters(page, "transações");
+  await openListSortMenu(page, "transações");
   await page.getByLabel("Ordenar transações por").selectOption("total");
   await expect(rows.first().locator(".transaction-total")).toContainText(
     "1200,00",
