@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, type MouseEvent } from "react";
 import { calculatePortfolio } from "@/lib/portfolio/portfolio";
 import type { Portfolio } from "@/lib/types";
 import { Icon, type IconName } from "@/components/icon";
@@ -34,8 +34,15 @@ export function WorkspaceSidebar() {
     startRename,
     clearSectionSearches,
   } = usePortfoliosContext();
-  const { view, currentPortfolio, sectionHref, portfolioHref } =
-    useWorkspaceNavigation();
+  const {
+    view,
+    highlightedView,
+    highlightedPortfolioId,
+    markPendingNavigation,
+    currentPortfolio,
+    sectionHref,
+    portfolioHref,
+  } = useWorkspaceNavigation();
   const openPositionsCount = useOpenPositionsCount(currentPortfolio);
   const portfoliosLocked = !ready || storageBroken !== null;
 
@@ -47,31 +54,13 @@ export function WorkspaceSidebar() {
 
   return (
     <>
-      <nav aria-label="Navegação principal">
-        {sidebarNavigation.map((item) => {
-          const isActive = view === item.view;
-          const primaryClass =
-            item.view === "notes" ? "" : "sidebar-primary-link";
-
-          return (
-            <Link
-              key={item.view}
-              href={hrefFor(item)}
-              className={`nav-item ${primaryClass} ${isActive ? "active" : ""}`}
-              aria-label={item.text}
-              title={item.text}
-              onClick={scrollToTop}
-              aria-current={isActive ? "page" : undefined}
-            >
-              <Icon name={item.icon} />
-              <span className="nav-label">{item.text}</span>
-              {item.view === "positions" ? (
-                <small aria-hidden="true">{openPositionsCount}</small>
-              ) : null}
-            </Link>
-          );
-        })}
-      </nav>
+      <PrimaryNavigation
+        view={view}
+        highlightedView={highlightedView}
+        openPositionsCount={openPositionsCount}
+        hrefFor={hrefFor}
+        onNavigate={markPendingNavigation}
+      />
       <div className="sidebar-portfolios">
         <div className="side-heading">
           <span>CARTEIRAS</span>
@@ -88,23 +77,22 @@ export function WorkspaceSidebar() {
             key={item.id}
             portfolio={item}
             href={portfolioHref(item.id)}
-            selected={currentPortfolio?.id === item.id}
+            selected={highlightedPortfolioId === item.id}
+            current={currentPortfolio?.id === item.id}
             disabled={portfoliosLocked}
             onSelect={clearSectionSearches}
+            onNavigate={markPendingNavigation}
             onRename={startRename}
           />
         ))}
       </div>
       <div className="sidebar-bottom">
         <StorageModeBadge isAccountMode={identity !== null} />
-        <Link
-          className={`nav-item ${view === "account" ? "active" : ""}`}
-          href="/definicoes"
-          aria-current={view === "account" ? "page" : undefined}
-        >
-          <Icon name="shield" />
-          <span className="nav-label">Definições da conta</span>
-        </Link>
+        <AccountSettingsLink
+          isHighlighted={highlightedView === "account"}
+          isCurrent={view === "account"}
+          onNavigate={markPendingNavigation}
+        />
         {sidebarAccountControls}
         <a
           href="https://github.com/pecoelho01"
@@ -115,6 +103,81 @@ export function WorkspaceSidebar() {
         </a>
       </div>
     </>
+  );
+}
+
+type PrimaryNavigationProps = {
+  view: WorkspaceView;
+  highlightedView: WorkspaceView;
+  openPositionsCount: number;
+  hrefFor: (item: SidebarNavigationItem) => string;
+  onNavigate: (event: MouseEvent, href: string) => void;
+};
+
+function PrimaryNavigation({
+  view,
+  highlightedView,
+  openPositionsCount,
+  hrefFor,
+  onNavigate,
+}: PrimaryNavigationProps) {
+  function handleClick(event: MouseEvent, href: string) {
+    onNavigate(event, href);
+    scrollToTop();
+  }
+
+  return (
+    <nav aria-label="Navegação principal">
+      {sidebarNavigation.map((item) => {
+        const href = hrefFor(item);
+        const isHighlighted = highlightedView === item.view;
+        const isCurrent = view === item.view;
+        const primaryClass =
+          item.view === "notes" ? "" : "sidebar-primary-link";
+
+        return (
+          <Link
+            key={item.view}
+            href={href}
+            className={`nav-item ${primaryClass} ${isHighlighted ? "active" : ""}`}
+            aria-label={item.text}
+            title={item.text}
+            onClick={(event) => handleClick(event, href)}
+            aria-current={isCurrent ? "page" : undefined}
+          >
+            <Icon name={item.icon} />
+            <span className="nav-label">{item.text}</span>
+            {item.view === "positions" ? (
+              <small aria-hidden="true">{openPositionsCount}</small>
+            ) : null}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+type AccountSettingsLinkProps = {
+  isHighlighted: boolean;
+  isCurrent: boolean;
+  onNavigate: (event: MouseEvent, href: string) => void;
+};
+
+function AccountSettingsLink({
+  isHighlighted,
+  isCurrent,
+  onNavigate,
+}: AccountSettingsLinkProps) {
+  return (
+    <Link
+      className={`nav-item ${isHighlighted ? "active" : ""}`}
+      href="/definicoes"
+      onClick={(event) => onNavigate(event, "/definicoes")}
+      aria-current={isCurrent ? "page" : undefined}
+    >
+      <Icon name="shield" />
+      <span className="nav-label">Definições da conta</span>
+    </Link>
   );
 }
 

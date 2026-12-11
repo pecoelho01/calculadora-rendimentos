@@ -7,6 +7,7 @@ import {
   mockMarketAndGeography,
   navigateTo,
   openLocal,
+  waitForOpenPortfolio,
 } from "../../../helpers/dashboard/dashboard-helpers";
 
 test.beforeEach(async ({ page }) => {
@@ -17,6 +18,7 @@ test("recolher navegação mantém atalhos no desktop e devolve foco no telemóv
   page,
 }, testInfo) => {
   await openLocal(page);
+  await waitForOpenPortfolio(page);
   const mobile = testInfo.project.name === "mobile";
   const sidebar = page.locator("#workspace-sidebar");
   const drawer = page.locator("#workspace-drawer");
@@ -182,6 +184,7 @@ test("percorrer muitas carteiras sem sobrepor navegação e rodapé", async ({
     height: 600,
   });
   await openLocal(page);
+  await waitForOpenPortfolio(page);
   await openSidebar(page);
   const content = page.locator(".sidebar-content");
   const portfolios = page.locator(".sidebar-portfolios");

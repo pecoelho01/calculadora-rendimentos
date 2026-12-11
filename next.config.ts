@@ -5,6 +5,10 @@ const config: NextConfig = {
   poweredByHeader: false,
   experimental: {
     agentUpgrade: "security",
+    // Router cache in the browser only: revisited pages within 30 s render
+    // without a new server request. Nothing is stored on the server, and
+    // portfolios live in the browser, so there is no portfolio data to cache.
+    staleTimes: { dynamic: 30 },
   },
   async redirects() {
     return [
