@@ -30,13 +30,13 @@ const getMobile = () => window.matchMedia(mobileQuery).matches;
 export function AppSidebar({
   sidebar,
   mobileNavigation,
-  portfolioName,
+  mobileTitle,
   currency,
   children,
 }: {
   sidebar: ReactNode;
   mobileNavigation?: ReactNode;
-  portfolioName: string;
+  mobileTitle: string;
   currency?: string;
   children: ReactNode;
 }) {
@@ -49,18 +49,24 @@ export function AppSidebar({
   useEffect(
     function synchronizeDrawerDisplay() {
       const drawer = drawerRef.current!;
-      // Opening the desktop navigation during a resize must not steal focus from a form.
+      // On desktop the drawer is the always-visible sidebar, not a popup.
+      // Setting `open` shows it without show()'s focusing steps, which would
+      // move focus (and a visible focus ring) to the brand link on load.
+      function showDesktopSidebar() {
+        drawer.open = true;
+      }
+      // Closing the modal drawer during a resize must not steal focus from a form.
       const focused = document.activeElement;
       const restoreModalFocus =
         focused instanceof HTMLElement &&
         Boolean(focused.closest("dialog:modal"));
       drawer.close();
-      if (!mobile) drawer.show();
+      if (!mobile) showDesktopSidebar();
       if (restoreModalFocus && focused.isConnected)
         focused.focus({ preventScroll: true });
       const beforePrint = () => drawer.close();
       const afterPrint = () => {
-        if (!mobile) drawer.show();
+        if (!mobile) showDesktopSidebar();
       };
       window.addEventListener("beforeprint", beforePrint);
       window.addEventListener("afterprint", afterPrint);
@@ -163,7 +169,7 @@ export function AppSidebar({
             rendimentos<span className="brand-dot">.</span>
           </span>
           <strong>
-            <span>{portfolioName}</span>{" "}
+            <span>{mobileTitle}</span>{" "}
             {currency ? <small>{currency}</small> : null}
           </strong>
         </div>

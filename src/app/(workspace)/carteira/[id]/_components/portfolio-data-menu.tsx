@@ -43,7 +43,7 @@ export function PortfolioDataMenu({
 
   return (
     <details
-      className="data-actions"
+      className="data-actions no-print"
       onKeyDown={closeMenuOnEscape}
     >
       <summary className="button secondary">

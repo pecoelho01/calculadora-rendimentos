@@ -15,6 +15,11 @@ import { WelcomeScreen } from "./welcome-screen";
 import { AccountFeedbackMessage } from "./account-feedback-message";
 import { SidebarAccountMenu } from "./sidebar-account-menu";
 import { StorageModeSwitch } from "./storage-mode-switch";
+import { AccountSessionCard } from "./account-session-card";
+import {
+  EntryAccessOptions,
+  type SignedInSession,
+} from "./entry-access-options";
 import { LoginForm, loginFormTitles } from "./login-form";
 import { useAccountSession } from "./use-account-session";
 import { useLoginActions } from "./use-login-actions";
@@ -27,7 +32,10 @@ export type { AccountIdentity } from "./session-types";
 /** Session state and account controls shared with the workspace routes. */
 export type WorkspaceSession = {
   identity: AccountIdentity | null;
+  /** Signed-in account card; null without a session. */
   accountControls: ReactNode;
+  /** Account or local storage choice; null without a session. */
+  storageModeControls: ReactNode;
   sidebarAccountControls: ReactNode;
   accountFeedback: ReactNode;
 };
@@ -77,6 +85,22 @@ function useEntryPageRedirect(checking: boolean, entered: boolean) {
   return { isEntryPage };
 }
 
+/** Account actions offered on the entry page while a session still exists. */
+function signedInEntrySession(
+  session: { user: { email?: string } } | null,
+  accountMode: boolean,
+  actions: { toggleMode: () => void; logout: () => Promise<void> },
+): SignedInSession | null {
+  if (!session) return null;
+
+  return {
+    email: session.user.email,
+    accountMode,
+    onToggleMode: actions.toggleMode,
+    onLogout: actions.logout,
+  };
+}
+
 /** Shows the entry page until the visitor enters, then the workspace. */
 export function SessionGate({ children }: { children: ReactNode }) {
   const account = useAccountSession();
@@ -108,8 +132,12 @@ export function SessionGate({ children }: { children: ReactNode }) {
   }, [checking, entered, form]);
 
   useEffect(() => {
-    if (!entered && form && form !== "password")
-      authHeading.current?.focus({ preventScroll: true });
+    if (entered || !form || form === "password") return;
+
+    // Switching between the sign-in and register tabs keeps focus on the
+    // tab, as in any tab list; opening a form moves it to the heading.
+    const switchedTabs = document.activeElement?.getAttribute("role") === "tab";
+    if (!switchedTabs) authHeading.current?.focus({ preventScroll: true });
   }, [entered, form]);
 
   const feedback = (
@@ -147,23 +175,33 @@ export function SessionGate({ children }: { children: ReactNode }) {
   const sidebarControls = (
     <SidebarAccountMenu
       hasSession={session !== null}
+      email={session?.user.email}
       configured={configured}
       busy={actions.busy}
       onLogout={actions.logout}
       onOpenForm={actions.openForm}
     />
   );
-  const controls = (
+  const accountCard = session ? (
+    <AccountSessionCard
+      email={session.user.email}
+      busy={actions.busy}
+      onLogout={actions.logout}
+      feedback={feedback}
+    />
+  ) : null;
+  const storageModeSwitch = session ? (
     <StorageModeSwitch
-      entered={entered}
-      checking={checking}
-      configured={configured}
-      hasSession={session !== null}
-      email={session?.user.email}
       accountMode={accountMode}
       busy={actions.busy}
       onToggleMode={actions.toggleMode}
-      onLogout={actions.logout}
+    />
+  ) : null;
+  const entryOptions = (
+    <EntryAccessOptions
+      configured={configured}
+      session={signedInEntrySession(session, accountMode, actions)}
+      busy={actions.busy}
       onOpenForm={actions.openForm}
       onContinueLocal={actions.continueLocal}
       feedback={feedback}
@@ -193,7 +231,8 @@ export function SessionGate({ children }: { children: ReactNode }) {
         <SessionContext.Provider
           value={{
             identity,
-            accountControls: session ? controls : null,
+            accountControls: accountCard,
+            storageModeControls: storageModeSwitch,
             sidebarAccountControls: sidebarControls,
             accountFeedback: feedback,
           }}
@@ -208,7 +247,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
           inlineAuth={inlineAuth}
           hasForm={form !== null}
           busy={actions.busy}
-          controls={controls}
+          controls={entryOptions}
           authForm={authForm}
           welcomeHeading={welcomeHeading}
           onCloseAuth={actions.closeAuth}

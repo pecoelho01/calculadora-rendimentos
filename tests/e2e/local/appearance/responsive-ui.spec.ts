@@ -172,12 +172,21 @@ test("respeitar a densidade das referências e calcular a pré-visualização da
     expect((await page.locator(".holdings").boundingBox())!.y).toBeLessThan(
       850,
     );
-    await expect(page.locator(".list-compact .positions-toolbar")).toBeHidden();
+    // The compact list on the overview does not render the toolbar at all.
+    await expect(page.locator(".list-compact")).toHaveCount(1);
+    await expect(page.locator(".list-compact .positions-toolbar")).toHaveCount(
+      0,
+    );
   } else {
     await navigateTo(page, "Posições");
+    // The summary rail opens the page, as in the reference; the list follows
+    // it without a gap.
+    const summaryBox = await page.locator(".summary-strip").boundingBox();
     const panelBox = await page.locator(".holdings-list").boundingBox();
+    expect(summaryBox).not.toBeNull();
     expect(panelBox).not.toBeNull();
-    expect(panelBox!.y).toBeLessThan(300);
+    expect(summaryBox!.y).toBeLessThan(300);
+    expect(panelBox!.y - (summaryBox!.y + summaryBox!.height)).toBeLessThan(40);
     expect(panelBox!.x + panelBox!.width).toBeLessThanOrEqual(
       page.viewportSize()!.width,
     );

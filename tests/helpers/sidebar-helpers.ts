@@ -38,10 +38,15 @@ export async function openSidebar(page: Page) {
 }
 
 export async function navigateTo(page: Page, name: string | RegExp) {
+  // /^Posições/ also matches the sidebar link with its count ("Posições 3");
+  // it must wait for the route too, or the next step can act on the page
+  // that is still being left.
+  const routeName =
+    typeof name === "string" ? name : name.source.replace(/^\^/, "");
   const routePattern =
-    name === "Posições"
+    routeName === "Posições"
       ? /\/carteira\/[^/?]+\/posicoes(?:\?.*)?$/
-      : name === "Transações"
+      : routeName === "Transações"
         ? /\/carteira\/[^/?]+\/transacoes(?:\?.*)?$/
         : null;
 

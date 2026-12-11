@@ -8,6 +8,7 @@ import { MobileNavigation } from "./mobile-navigation";
 import { usePortfoliosContext } from "./portfolios-provider";
 import { RenamePortfolioDialog } from "./rename-portfolio-dialog";
 import { useWorkspaceNavigation } from "./use-workspace-navigation";
+import type { WorkspaceView } from "./workspace-routes";
 import { WorkspaceSidebar } from "./workspace-sidebar";
 
 /**
@@ -20,6 +21,7 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
   const { view, currentPortfolio } = useWorkspaceNavigation();
   // Account settings stay reachable while portfolios load or need recovery.
   const isAccountView = view === "account";
+  const isPortfolioView = view !== "notes" && !isAccountView;
 
   if (!ready && !isAccountView) return <LoadingScreen />;
   if (storageBroken !== null && !isAccountView)
@@ -27,8 +29,8 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
 
   return (
     <AppSidebar
-      portfolioName={currentPortfolio?.name ?? "As tuas carteiras"}
-      currency={currentPortfolio?.currency}
+      mobileTitle={mobileBarTitle(view, currentPortfolio?.name)}
+      currency={isPortfolioView ? currentPortfolio?.currency : undefined}
       mobileNavigation={<MobileNavigation />}
       sidebar={<WorkspaceSidebar />}
     >
@@ -39,25 +41,43 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
   );
 }
 
+/** Notes and settings name their section; portfolio pages name the portfolio. */
+function mobileBarTitle(
+  view: WorkspaceView,
+  portfolioName: string | undefined,
+): string {
+  if (view === "notes") return "Notas explicativas";
+  if (view === "account") return "Definições";
+
+  return portfolioName ?? "As tuas carteiras";
+}
+
 function LoadingScreen() {
-  const { accountControls } = usePortfoliosContext();
+  const { accountControls, storageModeControls } = usePortfoliosContext();
 
   return (
     <main
       className="boot"
       aria-busy="true"
     >
-      {accountControls}A abrir a tua carteira…
+      {accountControls}
+      {storageModeControls}A abrir a tua carteira…
     </main>
   );
 }
 
 function StorageRecoveryScreen() {
-  const { accountControls, message, exportOriginalStorage, recoverStorage } =
-    usePortfoliosContext();
+  const {
+    accountControls,
+    storageModeControls,
+    message,
+    exportOriginalStorage,
+    recoverStorage,
+  } = usePortfoliosContext();
 
   return (
     <main className="boot">
+      {storageModeControls}
       {accountControls ?? (
         <Link
           className="button secondary"
