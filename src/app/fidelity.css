@@ -768,7 +768,7 @@
     padding-top: 4px;
     background: var(--surface);
   }
-  .mobile-navigation :is(button, a)[aria-current="page"] {
+  .mobile-navigation :is(button, a).active {
     background: transparent;
     color: var(--green);
   }

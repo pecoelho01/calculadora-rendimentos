@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { usePendingNavigation } from "./_components/pending-navigation-provider";
 import {
   PORTFOLIOS_PATH,
   RETURN_PARAM,
@@ -17,10 +18,15 @@ import {
  */
 export default function EntryPage() {
   const router = useRouter();
+  const { pending } = usePendingNavigation();
+  // A link the user already clicked must not be overridden by this redirect.
+  const userIsNavigating = pending !== null;
 
   useEffect(() => {
+    if (userIsNavigating) return;
+
     router.replace(nextPathAfterEntry(window.location));
-  }, [router]);
+  }, [router, userIsNavigating]);
 
   return null;
 }

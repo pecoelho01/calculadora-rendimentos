@@ -62,6 +62,7 @@ Este documento regista as decisões visuais da interface (design "liquid glass")
 ## Movimento
 
 - Animações curtas e funcionais (ex.: o ícone de atualizar roda enquanto carrega).
+- A mensagem de espera de `loading.tsx` (`.route-loading`) só aparece após um atraso de 250ms, para navegações rápidas não a mostrarem; fica oculta na impressão (`no-print`).
 - Tudo o que anima tem alternativa em `prefers-reduced-motion: reduce`.
 
 ## Impressão

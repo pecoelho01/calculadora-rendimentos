@@ -1282,6 +1282,52 @@ ul.import-help {
   padding: 60px;
   line-height: 2.5;
 }
+/* Fallback of loading.tsx: appears only if the page takes longer than the
+   delay, so quick navigations never flash it. */
+.route-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40vh;
+  padding: 24px 16px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  text-align: center;
+  opacity: 0;
+  animation: route-loading-in 200ms ease-out 250ms forwards;
+}
+.route-loading p {
+  margin: 0;
+}
+.route-loading-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: route-loading-pulse 1.2s ease-in-out infinite;
+}
+@keyframes route-loading-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes route-loading-pulse {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-loading,
+  .route-loading-dot {
+    animation: none;
+  }
+  .route-loading {
+    opacity: 1;
+  }
+}
 .boot button {
   border: 1px solid var(--input-border);
   padding: 12px;
@@ -1421,7 +1467,7 @@ ul.import-help {
   .mobile-navigation :is(button, a):hover {
     background: var(--surface-hover);
   }
-  .mobile-navigation :is(button, a)[aria-current="page"] {
+  .mobile-navigation :is(button, a).active {
     color: var(--on-active);
     background: var(--active);
   }
@@ -3175,7 +3221,7 @@ ul.import-help {
     font-size: 11px;
     font-weight: 600;
   }
-  .mobile-navigation :is(button, a)[aria-current="page"] {
+  .mobile-navigation :is(button, a).active {
     color: var(--link);
     background: var(--accent-soft);
   }

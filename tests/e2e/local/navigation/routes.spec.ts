@@ -200,3 +200,64 @@ test("links curtos e o endereço antigo das definições continuam a funcionar",
     page.getByRole("heading", { name: "Definições da conta", exact: true }),
   ).toBeVisible();
 });
+
+test("destaca o destino no clique e mostra a mensagem enquanto a página carrega", async ({
+  page,
+}) => {
+  const isMobile = (page.viewportSize()?.width ?? 1440) <= 800;
+  const navigation = page.getByRole("navigation", {
+    name: isMobile ? "Navegação móvel" : "Navegação principal",
+  });
+  const positionsLink = navigation.getByRole("link", { name: /^Posições/ });
+  let releasePositions: () => void = () => {};
+  const positionsReleased = new Promise<void>((resolve) => {
+    releasePositions = resolve;
+  });
+  // Holds only the real navigation request; prefetches are not delayed.
+  await page.route("**/carteira/route-first/posicoes?*", async (route) => {
+    const isPrefetch = route.request().headers()["next-router-prefetch"];
+    if (!isPrefetch) await positionsReleased;
+    await route.continue();
+  });
+  await expect(page).toHaveURL(/\/carteira\/route-first\/geral$/);
+
+  await positionsLink.click();
+
+  await expect(positionsLink).toHaveClass(/active/);
+  await expect(page.locator(".route-loading")).toContainText(
+    "Calma, já vais ver o teu dinheiro",
+  );
+
+  releasePositions();
+  await expect(page).toHaveURL(/\/carteira\/route-first\/posicoes$/);
+  await expect(positionsLink).toHaveAttribute("aria-current", "page");
+  await expect(positionsLink).toHaveClass(/active/);
+
+  // Going back must not bring the old highlight of the left page back.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/carteira\/route-first\/geral$/);
+  await expect(positionsLink).not.toHaveClass(/active/);
+  await expect(positionsLink).not.toHaveAttribute("aria-current", "page");
+});
+
+test("clique com modificador não destaca o destino nem muda de página", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "Sem teclado modificador");
+  const navigation = page.getByRole("navigation", {
+    name: "Navegação principal",
+  });
+  const positionsLink = navigation.getByRole("link", { name: /^Posições/ });
+
+  // Waiting for the new window makes a late highlight detectable below.
+  const popupOpened = page.context().waitForEvent("page");
+  await positionsLink.click({ modifiers: ["Shift"] });
+  const popup = await popupOpened;
+  await popup.close();
+
+  await expect(page).toHaveURL(/\/carteira\/route-first\/geral$/);
+  await expect(positionsLink).not.toHaveClass(/active/);
+  await expect(
+    navigation.getByRole("link", { name: "Visão geral" }),
+  ).toHaveAttribute("aria-current", "page");
+});

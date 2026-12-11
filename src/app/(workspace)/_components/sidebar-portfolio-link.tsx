@@ -6,9 +6,14 @@ import { Icon } from "@/components/icon";
 type SidebarPortfolioLinkProps = {
   portfolio: Portfolio;
   href: string;
+  /** Highlighted, including while its page is still loading. */
   selected: boolean;
+  /** The portfolio shown by the current URL. */
+  current: boolean;
   disabled: boolean;
   onSelect: (id: string) => void;
+  /** Highlights this link before the portfolio page has arrived. */
+  onNavigate: (event: MouseEvent, href: string) => void;
   onRename: (id: string) => void;
 };
 
@@ -16,10 +21,17 @@ export function SidebarPortfolioLink({
   portfolio,
   href,
   selected,
+  current,
   disabled,
   onSelect,
+  onNavigate,
   onRename,
 }: SidebarPortfolioLinkProps) {
+  function handleClick(event: MouseEvent<HTMLAnchorElement>) {
+    onSelect(portfolio.id);
+    onNavigate(event, href);
+  }
+
   function handleContextMenu(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
     onRename(portfolio.id);
@@ -37,11 +49,11 @@ export function SidebarPortfolioLink({
     <div className={`portfolio-row ${selected ? "selected" : ""}`}>
       <Link
         href={href}
-        onClick={() => onSelect(portfolio.id)}
+        onClick={handleClick}
         onContextMenu={handleContextMenu}
         onKeyDown={handleKeyDown}
         className={`portfolio-link ${selected ? "selected" : ""}`}
-        aria-current={selected ? "true" : undefined}
+        aria-current={current ? "true" : undefined}
         title="Botão direito para renomear"
       >
         <i className="portfolio-dot" />

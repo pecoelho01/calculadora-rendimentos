@@ -397,7 +397,7 @@
   :is(.position-filters, .transaction-filters) button[aria-pressed="true"],
   .choice-segments input:checked + span,
   .theme-option[aria-checked="true"],
-  .mobile-navigation :is(button, a)[aria-current="page"] {
+  .mobile-navigation :is(button, a).active {
     background: var(--glass-bg-strong);
     border: 1px solid var(--glass-border);
     border-radius: 999px;
@@ -1192,7 +1192,7 @@
     font-size: 11px;
   }
 
-  .mobile-navigation :is(button, a)[aria-current="page"] {
+  .mobile-navigation :is(button, a).active {
     color: var(--link);
   }
 

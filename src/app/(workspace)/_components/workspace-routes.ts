@@ -58,12 +58,11 @@ export function workspaceViewFromPathname(pathname: string): WorkspaceView {
 }
 
 /**
- * Returns the portfolio id from the current URL, if any. The pathname keeps
- * the segment percent-encoded, so it is decoded exactly once; `useParams` is
- * not used because its value is not consistently decoded.
+ * Returns the portfolio id from a pathname, if any. The pathname keeps the
+ * segment percent-encoded, so it is decoded exactly once; `useParams` is not
+ * used because its value is not consistently decoded.
  */
-export function useRoutePortfolioId(): string | undefined {
-  const pathname = usePathname();
+export function portfolioIdFromPathname(pathname: string): string | undefined {
   const encodedId = pathname.match(/^\/carteira\/([^/]+)/)?.[1];
   if (!encodedId) return undefined;
 
@@ -73,6 +72,11 @@ export function useRoutePortfolioId(): string | undefined {
     // A malformed segment is treated as an unknown portfolio.
     return encodedId;
   }
+}
+
+/** Returns the portfolio id from the current URL, if any. */
+export function useRoutePortfolioId(): string | undefined {
+  return portfolioIdFromPathname(usePathname());
 }
 
 export function scrollToTop() {

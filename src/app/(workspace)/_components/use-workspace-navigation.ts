@@ -1,9 +1,11 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { usePendingNavigation } from "./pending-navigation-provider";
 import { usePortfoliosContext } from "./portfolios-provider";
 import {
   PORTFOLIOS_PATH,
+  portfolioIdFromPathname,
   portfolioPath,
   useRoutePortfolioId,
   workspaceViewFromPathname,
@@ -13,6 +15,11 @@ import {
 /**
  * Navigation state shared by the sidebar and the mobile navigation: the
  * current view, the portfolio being shown and the links to each section.
+ *
+ * `view` and `currentPortfolio` follow the URL and drive `aria-current`.
+ * `highlightedView` and `highlightedPortfolioId` already point to the
+ * destination of a clicked link while its page is loading; they only style
+ * the navigation controls.
  */
 export function useWorkspaceNavigation() {
   const pathname = usePathname();
@@ -24,11 +31,21 @@ export function useWorkspaceNavigation() {
     lastPortfolioSection,
   } = usePortfoliosContext();
 
+  const { pending, markPendingNavigation } = usePendingNavigation();
+
   const view = workspaceViewFromPathname(pathname);
   const routePortfolio = portfolios.find(
     (item) => item.id === routePortfolioId,
   );
   const currentPortfolio = routePortfolio ?? selectedPortfolio;
+
+  const highlightedView = pending
+    ? workspaceViewFromPathname(pending.targetPathname)
+    : view;
+  const pendingPortfolioId = pending
+    ? portfolioIdFromPathname(pending.targetPathname)
+    : undefined;
+  const highlightedPortfolioId = pendingPortfolioId ?? currentPortfolio?.id;
 
   function sectionHref(section: PortfolioSection): string {
     if (!currentPortfolio) return PORTFOLIOS_PATH;
@@ -55,6 +72,9 @@ export function useWorkspaceNavigation() {
 
   return {
     view,
+    highlightedView,
+    highlightedPortfolioId,
+    markPendingNavigation,
     currentPortfolio,
     sectionHref,
     portfolioHref,
