@@ -133,7 +133,7 @@ test("write valida lote, limites, migração exclusiva e evita identidade indica
     ),
   );
 });
-test("API rejeita ausência/sessão inválida antes de executar DB e sinaliza configuração ausente", async () => {
+test("API rejeita ausência/sessão inválida, nunca devolve dados e sinaliza configuração ausente", async () => {
   let calls = 0;
   const backend: AccountBackendFactory = () => ({
     async getUser(token) {
@@ -149,8 +149,13 @@ test("API rejeita ausência/sessão inválida antes de executar DB e sinaliza co
   });
   const handle = createAccountHandler(backend);
   assert.equal((await handle(request(undefined, ""))).status, 401);
-  assert.equal((await handle(request(undefined, "expired"))).status, 401);
   assert.equal(calls, 0);
+  // O GET lê em paralelo com a autenticação, mas o resultado nunca é devolvido.
+  const expired = await handle(request(undefined, "expired"));
+  assert.equal(expired.status, 401);
+  assert.deepEqual(await expired.json(), {
+    error: "A sessão expirou. Inicia sessão novamente.",
+  });
   assert.equal((await createAccountHandler(() => null)(request())).status, 503);
 });
 test("GET da conta inclui tempos de autenticação/leitura sem alterar headers privados", async () => {
@@ -179,7 +184,8 @@ test("GET da conta mantém timings em falhas de autenticação e de leitura", as
       return { data: { user: null }, error: null };
     },
     async rpc() {
-      assert.fail("não deve ler a conta sem autenticação");
+      // A leitura arranca em paralelo; os dados nunca podem chegar à resposta.
+      return { data: snapshot, error: null };
     },
   }));
   const authResponse = await authenticationFailure(request());
@@ -188,7 +194,6 @@ test("GET da conta mantém timings em falhas de autenticação e de leitura", as
   assert.equal(authResponse.headers.get("cache-control"), "private, no-store");
   assert.equal(authResponse.headers.get("vary"), "Authorization");
   assert.match(authTiming, /auth;dur=/);
-  assert.doesNotMatch(authTiming, /account_read/);
   assert.deepEqual(await authResponse.json(), {
     error: "A sessão expirou. Inicia sessão novamente.",
   });
