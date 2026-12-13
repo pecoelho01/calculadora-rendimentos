@@ -184,6 +184,35 @@ test("o retorno só aceita caminhos do próprio site", async ({ page }) => {
   }
 });
 
+test("a entrada abre a última carteira sem passar por /carteira", async ({
+  page,
+}) => {
+  await page.goto("/carteira/route-second/geral");
+  await expect(page).toHaveURL(/\/carteira\/route-second\/geral$/);
+
+  const visitedPaths: string[] = [];
+  page.on("framenavigated", (frame) => {
+    if (frame === page.mainFrame())
+      visitedPaths.push(new URL(frame.url()).pathname);
+  });
+  const portfolioRootRequests: string[] = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    // Links in the sidebar prefetch /carteira; only real navigations count.
+    const isPrefetch = request.headers()["next-router-prefetch"] !== undefined;
+    if (pathname === "/carteira" && !isPrefetch)
+      portfolioRootRequests.push(request.url());
+  });
+
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/carteira\/route-second\/geral$/);
+  await expect(page.locator(".portfolio-selection-label")).toContainText(
+    "Segunda",
+  );
+  expect(visitedPaths).not.toContain("/carteira");
+  expect(portfolioRootRequests).toEqual([]);
+});
+
 test("o retorno mantém os outros parâmetros do endereço", async ({ page }) => {
   await page.goto("/?voltar=%2Fdefinicoes&manter=1");
   await expect(page).toHaveURL(/\/definicoes\?manter=1$/);

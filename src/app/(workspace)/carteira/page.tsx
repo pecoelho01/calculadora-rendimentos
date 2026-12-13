@@ -2,11 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { readLastPortfolioIds, writeLastPortfolioId } from "@/lib/storage";
 import { NoPortfoliosView } from "../_components/no-portfolios-view";
+import {
+  chooseAndRememberPortfolioPath,
+  storageModeFor,
+} from "../_components/last-portfolio-choice";
 import { usePendingNavigation } from "../_components/pending-navigation-provider";
 import { usePortfoliosContext } from "../_components/portfolios-provider";
-import { portfolioPath } from "../_components/workspace-routes";
+import { usePrefetchRememberedPortfolio } from "../_components/use-prefetch-remembered-portfolio";
 
 /**
  * `/carteira` opens the last portfolio used in this storage mode, or shows the
@@ -17,6 +20,8 @@ export default function PortfoliosPage() {
   const router = useRouter();
   const { portfolios, ready, storageBroken, identity } = usePortfoliosContext();
   const { pending } = usePendingNavigation();
+  // A string, unlike `identity`, is stable between renders.
+  const storageMode = storageModeFor(identity);
   const hasPortfolios = portfolios.length > 0;
 
   // A link the user already clicked must not be overridden by this redirect.
@@ -24,26 +29,24 @@ export default function PortfoliosPage() {
   // set by the navigation links is the reliable signal.
   const userIsNavigating = pending !== null;
 
+  usePrefetchRememberedPortfolio(storageMode, !userIsNavigating);
+
   useEffect(() => {
     if (!ready || storageBroken !== null || !hasPortfolios) return;
     if (userIsNavigating) return;
 
-    const storageMode = identity ? "account" : "local";
-    const rememberedIds = readLastPortfolioIds();
-    const lastId = rememberedIds?.[storageMode];
-    const portfolio =
-      portfolios.find((item) => item.id === lastId) ?? portfolios[0];
+    const path = chooseAndRememberPortfolioPath(portfolios, storageMode);
+    if (!path) return;
 
-    writeLastPortfolioId(storageMode, portfolio.id);
     // Keeps query parameters such as auth callbacks for the next page.
-    router.replace(`${portfolioPath(portfolio.id)}${window.location.search}`);
+    router.replace(`${path}${window.location.search}`);
   }, [
     hasPortfolios,
-    identity,
     portfolios,
     ready,
     router,
     storageBroken,
+    storageMode,
     userIsNavigating,
   ]);
 
