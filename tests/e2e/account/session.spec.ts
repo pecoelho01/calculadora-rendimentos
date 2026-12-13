@@ -254,3 +254,32 @@ test(
     ).toBeVisible();
   },
 );
+
+test("com sessão iniciada e conta lenta, a entrada chega à visão geral sem passar por /carteira", async ({
+  page,
+}) => {
+  await setup(page, true);
+  // Registered after the mock, so it runs first and only delays the read.
+  await page.route("**/api/account", async (route) => {
+    if (route.request().method() === "GET") {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    }
+    await route.fallback();
+  });
+  const portfolioRootNavigations: string[] = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    // Sidebar links prefetch /carteira; only real navigations count.
+    const isPrefetch = request.headers()["next-router-prefetch"] !== undefined;
+    if (pathname === "/carteira" && !isPrefetch)
+      portfolioRootNavigations.push(request.url());
+  });
+
+  await page.goto("/");
+
+  await expect(page).toHaveURL(/\/carteira\/remote-a\/geral$/);
+  await expect(
+    selectedPortfolio(page).getByText("Carteira da Ana", { exact: true }),
+  ).toBeVisible();
+  expect(portfolioRootNavigations).toEqual([]);
+});

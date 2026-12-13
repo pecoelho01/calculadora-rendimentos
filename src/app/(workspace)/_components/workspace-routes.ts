@@ -108,3 +108,10 @@ export function safeReturnPath(
 
   return destination;
 }
+
+/** Reads the validated return link from the current address, if any. */
+export function readReturnUrl(location: Location): URL | null {
+  const params = new URLSearchParams(location.search);
+
+  return safeReturnPath(params.get(RETURN_PARAM), location.origin);
+}

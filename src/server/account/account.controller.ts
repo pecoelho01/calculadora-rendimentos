@@ -81,8 +81,35 @@ async function readAccountInput(request: Request): Promise<unknown> {
   }
 }
 
+/**
+ * Authenticates and reads the snapshot at the same time to save a round trip.
+ * The read is safe to start early: the database call runs with the caller's
+ * own token under row-level security, and the snapshot is only returned once
+ * authentication has succeeded. An authentication failure always wins over
+ * the outcome of the read.
+ */
+async function readAccountSnapshot(
+  session: AccountSession,
+  timing: ServerTiming,
+): Promise<Response> {
+  const authentication = timing.measure("auth", () => session.authenticate());
+  const snapshotRead = timing.measure("account_read", () =>
+    session.service.snapshot(),
+  );
+  // The read may fail while authentication is still pending; mark it as
+  // handled so that never becomes an unhandled rejection. The awaited result
+  // below still reports the failure.
+  snapshotRead.catch(() => undefined);
+
+  const authenticated = await authentication;
+  if (!authenticated) throw new AccountError("session-expired");
+
+  return accountResponse(await snapshotRead, 200, undefined, timing);
+}
+
 export function createAccountHandler(createSession: AccountSessionFactory) {
   return async function handle(request: Request): Promise<Response> {
+    // Only reads are timed, so `timing` also identifies the GET branch.
     const timing = request.method === "GET" ? createServerTiming() : undefined;
     try {
       const authorization = request.headers.get("authorization");
@@ -103,22 +130,17 @@ export function createAccountHandler(createSession: AccountSessionFactory) {
           undefined,
           timing,
         );
-      const authenticated = timing
-        ? await timing.measure("auth", () => session.authenticate())
-        : await session.authenticate();
+      if (timing) return await readAccountSnapshot(session, timing);
+
+      const authenticated = await session.authenticate();
       if (!authenticated) throw new AccountError("session-expired");
 
       if (request.method === "POST") {
         const input = await readAccountInput(request);
         return accountResponse(await session.service.apply(input));
       }
-      if (request.method !== "GET")
-        return accountResponse({ error: "Método não permitido." }, 405);
 
-      const snapshot = timing
-        ? await timing.measure("account_read", () => session.service.snapshot())
-        : await session.service.snapshot();
-      return accountResponse(snapshot, 200, undefined, timing);
+      return accountResponse({ error: "Método não permitido." }, 405);
     } catch (error) {
       const failure =
         failures[error instanceof AccountError ? error.kind : "unavailable"];
