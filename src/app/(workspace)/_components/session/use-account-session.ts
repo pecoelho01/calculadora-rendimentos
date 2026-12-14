@@ -10,6 +10,7 @@ import {
   AUTH_SESSION_MESSAGE,
   completeBrowserAuthCallback,
 } from "@/lib/auth/browser-auth";
+import { startEarlySessionRestore } from "@/lib/auth/early-session-restore";
 import {
   getRecoverySession,
   matchesRecoverySession,
@@ -22,6 +23,11 @@ import type {
 } from "./session-types";
 
 const LOCAL_ENTRY_KEY = "rendimentos.entry.local.v1";
+
+// Evaluated when this client module loads, before hydration finishes, so the
+// stored session's token renewal overlaps hydration. observeAuthentication
+// below remains the source of truth and joins or re-reads this restore.
+startEarlySessionRestore();
 
 export function useAccountSession() {
   const [session, setSession] = useState<Session | null>(null);
@@ -155,6 +161,8 @@ export function useAccountSession() {
     async function restoreSessionAfterCallback(
       callback: Awaited<typeof callbackResult>,
     ) {
+      // An unmounted effect (StrictMode) must not consume a stored failure.
+      if (!live) return;
       const beforeRead = events;
       const { data, error: sessionError } = await authClient.restoreSession();
       if (!live) return;
