@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Mono, Inter } from "next/font/google";
 import { headers } from "next/headers";
+import { preconnect } from "react-dom";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { validateSupabaseUrl } from "@/lib/auth/supabase-url";
 import { themeScript } from "@/lib/theme";
 import { ApplySavedTheme } from "@/components/theme/apply-saved-theme";
 import "./globals.css";
@@ -32,6 +34,17 @@ export const metadata: Metadata = {
   description:
     "Acompanha os teus investimentos, transações e rentabilidade num único lugar.",
 };
+
+// Opens the connection to Supabase Auth while the document loads. The SDK
+// sends CORS requests without credentials, hence crossOrigin "anonymous".
+// Local mode also gets the hint when Supabase is configured: a low, accepted cost.
+function preconnectToSupabase() {
+  const supabaseUrl = validateSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  if (!supabaseUrl) return;
+
+  preconnect(new URL(supabaseUrl).origin, { crossOrigin: "anonymous" });
+}
+
 export default async function RootLayout({
   children,
 }: {
@@ -39,6 +52,7 @@ export default async function RootLayout({
 }) {
   // Request-time headers opt the document into dynamic rendering for its nonce.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  preconnectToSupabase();
   return (
     <html
       lang="pt-PT"
