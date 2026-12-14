@@ -3,8 +3,8 @@ import type { BrowserSupabase } from "./browser-auth-client";
 import { getRecoverySession, type RecoverySession } from "./recovery-session";
 import {
   AUTH_CALLBACK_FIELDS,
-  AUTH_ERROR_FIELDS,
-  AUTH_TOKEN_FIELDS,
+  hasAuthCallbackParams,
+  readAuthCallbackParams,
 } from "./auth-callback-params";
 
 const AUTH_LOCK = "rendimentos.auth.mutation.v1";
@@ -60,20 +60,9 @@ export function assertBrowserAuthLock() {
 export function completeBrowserAuthCallback(supabase: BrowserSupabase | null) {
   if (callback) return callback;
   const url = new URL(window.location.href);
-  const fragment = new URLSearchParams(url.hash.slice(1));
-  const implicit = AUTH_TOKEN_FIELDS.some(
-    (key) => fragment.has(key) || url.searchParams.has(key),
-  );
-  const codes = url.searchParams.getAll("code");
-  const hasError = AUTH_ERROR_FIELDS.some(
-    (key) => fragment.has(key) || url.searchParams.has(key),
-  );
-  const attempted =
-    implicit ||
-    codes.length > 0 ||
-    fragment.has("code") ||
-    hasError ||
-    url.searchParams.has("recovery");
+  const { implicit, codes, fragmentHasCode, hasError } =
+    readAuthCallbackParams(url);
+  const attempted = hasAuthCallbackParams(url);
   if (!attempted)
     return (callback = Promise.resolve({ recovery: null, error: "" }));
 
@@ -88,7 +77,7 @@ export function completeBrowserAuthCallback(supabase: BrowserSupabase | null) {
     codes.length !== 1 ||
     !codes[0] ||
     codes[0].length > 4096 ||
-    fragment.has("code")
+    fragmentHasCode
   )
     return (callback = Promise.resolve({
       recovery: null,
