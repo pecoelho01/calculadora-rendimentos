@@ -41,13 +41,22 @@ export type BrowserSupabase = {
   auth: AuthMethods;
   clearStoredSession: () => void;
   restoreSession: () => ReturnType<RawAuth["getSession"]>;
+  /** Starts or shares a restore without reporting it; a failure is kept for restoreSession. */
+  warmSession: () => ReturnType<RawAuth["getSession"]>;
   onSessionError: (listener: (message: string) => void) => () => void;
 };
 
-/** No raw SDK client escapes this boundary. Every SDK read/write runs under AUTH_LOCK. */
+/**
+ * No raw SDK client escapes this boundary. Every SDK read/write runs under AUTH_LOCK.
+ *
+ * @param createRawClient @internal Only for tests, to inject an SDK double.
+ */
 export function createBrowserAuthClient(
   url: string,
   key: string,
+  createRawClient: (
+    options: ConstructorParameters<typeof AuthClient>[0],
+  ) => RawAuth = (options) => new AuthClient(options),
 ): BrowserSupabase {
   let raw: RawAuth | undefined;
   // Undefined means the SDK uses its default storage (localStorage).
@@ -55,6 +64,16 @@ export function createBrowserAuthClient(
   let initialized = false;
   let currentSession: Session | null = null;
   let restoring: ReturnType<RawAuth["getSession"]> | undefined;
+  let restoringStartedByWarmUp = false;
+  let restoringWasJoined = false;
+  // The warm-up's failure must survive until the effect asks: the SDK clears an
+  // unrenewable session, so a later read would look signed out without error.
+  let unreportedWarmUpFailure:
+    Awaited<ReturnType<RawAuth["getSession"]>> | undefined;
+  // Background refresh stays off until the first reported restore has finished,
+  // so it can never take the lock the session effect is about to need. This
+  // relies on someone calling restoreSession() (today, the session effect).
+  let firstRestoreReported = false;
   const listeners = new Map<string, Listener>();
   const errorListeners = new Set<(message: string) => void>();
   const storageKey = `sb-${new URL(url).hostname.split(".")[0]}-auth-token`;
@@ -79,6 +98,8 @@ export function createBrowserAuthClient(
 
   async function initialize(forCallback = false) {
     assertBrowserAuthLock();
+    // Any later Auth operation supersedes a failure nobody has collected.
+    unreportedWarmUpFailure = undefined;
     if (initialized) return { client: raw!, sessionError: null };
     const base = new URL(url);
     base.pathname = `${base.pathname.replace(/\/$/, "")}/`;
@@ -115,7 +136,7 @@ export function createBrowserAuthClient(
         },
       };
     }
-    raw ??= new AuthClient({
+    raw ??= createRawClient({
       url: new URL("auth/v1", base).href,
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       storageKey,
@@ -162,8 +183,39 @@ export function createBrowserAuthClient(
     }
   }
 
+  function startRestore(startedByWarmUp: boolean) {
+    restoringStartedByWarmUp = startedByWarmUp;
+    restoringWasJoined = false;
+    restoring = runBrowserAuthMutation(async () => {
+      const result = await auth.getSession();
+      if (!result.error) currentSession = result.data.session;
+      else if (restoringStartedByWarmUp && !restoringWasJoined)
+        unreportedWarmUpFailure = result;
+      return result;
+    }).finally(() => {
+      restoring = undefined;
+    });
+    return restoring;
+  }
+
+  // React effect remounts share one initialization rather than fail as "busy".
+  function joinCollectOrStartRestore() {
+    if (restoring) {
+      restoringWasJoined = true;
+      unreportedWarmUpFailure = undefined;
+      return restoring;
+    }
+    if (unreportedWarmUpFailure) {
+      const failure = unreportedWarmUpFailure;
+      unreportedWarmUpFailure = undefined;
+      return Promise.resolve(failure);
+    }
+    return startRestore(false);
+  }
+
   async function refresh() {
-    if (!initialized || document.visibilityState !== "visible") return;
+    if (!initialized || !firstRestoreReported) return;
+    if (document.visibilityState !== "visible") return;
     try {
       // Always acquire afresh: a foreground operation's lock cannot be reused here.
       await runBrowserAuthMutation(async () => {
@@ -236,15 +288,13 @@ export function createBrowserAuthClient(
       }
     },
     restoreSession() {
-      // React effect remounts share one initialization rather than fail as "busy".
-      restoring ??= runBrowserAuthMutation(async () => {
-        const result = await auth.getSession();
-        if (!result.error) currentSession = result.data.session;
-        return result;
-      }).finally(() => {
-        restoring = undefined;
+      const reading = joinCollectOrStartRestore();
+      return reading.finally(() => {
+        firstRestoreReported = true;
       });
-      return restoring;
+    },
+    warmSession() {
+      return restoring ?? startRestore(true);
     },
     onSessionError(listener) {
       errorListeners.add(listener);
